@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XO8AGh5v7qXVMXpiMA8OlkPfYgqy5x8ghGKW84+t3pQ=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Js3aYduLHQ5QZyU4waNAlzehbVz1td/YtXarofmTblQ=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -332,6 +332,49 @@ body.sala .video .nombre{color:var(--marfil)}
 .fin .racha-fin{font:italic 19px var(--serif);color:var(--crema)}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--carbon);color:var(--marfil);border-radius:2px;padding:14px 20px;font-size:13px;letter-spacing:.08em;z-index:40;max-width:calc(100% - 40px);text-align:center;animation:entra .3s ease-out;box-shadow:0 10px 40px rgba(0,0,0,.2)}
 body.sala .toast{background:var(--marfil);color:var(--noche)}
+/* ── «Calma activa» (Olmo 27-nov): el sistema de tarjetas del inicio, también en la ficha del video y en el reproductor.
+   Ver docs/CALMA_ACTIVA.md. Tarjetas de 18 px con sombra suave, botones de 12 px, rótulo con punto terracota y play redondo. */
+:root{--radio:18px;--radio-chico:12px;--sombra:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07);--sombra-oscura:0 10px 30px rgba(42,46,46,.18);--panel-sala:#343A3A}
+.btn,.cerrar,.toast{border-radius:var(--radio-chico)}
+.tarjeta{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:18px}
+.tarjeta>.rotulo{margin-bottom:10px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(246,241,234,.85)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--terracota);flex:none}
+/* ficha del video */
+.hero{margin:0;border-radius:var(--radio);aspect-ratio:4/3;box-shadow:var(--sombra-oscura)}
+@media (min-width:640px){.hero{aspect-ratio:16/8;border-radius:var(--radio)}}
+.hero::after{background:linear-gradient(to top,rgba(42,46,46,.94) 0%,rgba(42,46,46,.25) 58%,rgba(42,46,46,.35) 100%)}
+.hero .sobre{left:20px;right:92px;bottom:20px;gap:8px}
+.hero .sobre h1{font-size:34px}
+.hero .meta-t{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;font-size:14px;color:rgba(246,241,234,.85)}
+.hero .meta-t .num{font-family:var(--num);font-weight:500;font-size:15px;color:var(--marfil)}
+.hero .int i{background:rgba(246,241,234,.3)}.hero .int i.on{background:var(--marfil)}
+.hero .ir{position:absolute;right:18px;bottom:18px;z-index:2;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--terracota);color:var(--marfil);box-shadow:0 6px 18px rgba(154,66,21,.45)}
+.hero .ir svg.i{width:22px;height:22px;fill:currentColor;stroke:none;margin-left:3px}
+.datos{background:#fff;border:0;border-radius:var(--radio);box-shadow:var(--sombra)}
+.datos div+div{border-left:1px solid var(--lino)}
+.datos small{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.pasos li{border-bottom:1px solid var(--lino);padding:12px 0}
+.pasos li:first-child{border-top:0;padding-top:4px}
+.pasos li:last-child{border-bottom:0;padding-bottom:2px}
+.pasos time{font-family:var(--num);font-weight:500;letter-spacing:0;color:var(--terracota)}
+/* reproductor (sala oscura) */
+.marco{margin:0;border-radius:var(--radio);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.marco.lleno,.marco:fullscreen{border-radius:0}
+.panel{background:var(--panel-sala);border-radius:var(--radio);padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel .titulo{margin-top:0!important}
+.panel .linea-tiempo li{border-bottom-color:rgba(246,241,234,.08)}
+.panel .linea-tiempo li:first-child{border-top:0}
+.panel .linea-tiempo li:last-child{border-bottom:0}
+.panel .bloque{padding:12px 0}
+.panel .bloque time{font-family:var(--num);font-weight:500}
+.panel .bloque[aria-current="true"] time{color:#D9A27F}
+.atras-sala{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin:-10px 0 -12px;min-height:44px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--marfil)}
+.atras-sala span.c{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(246,241,234,.1)}
+.fin{background:var(--panel-sala);border-radius:var(--radio);padding:26px 18px 22px}
+.fin .racha-fin{font:500 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--crema);display:flex;align-items:center;gap:10px}
+.cuadro{border-radius:14px}.cuadro .min,.cuadro .hecho{border-radius:8px}
+.fin .racha-fin::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--terracota)}
 </style>
 </head>
 <body>
@@ -618,11 +661,13 @@ function preparar(num) {
   if (!v) return;
   actual = 'preparar'; salirDelVideo();
   const p = posDe(num), fav = S.favoritos.has(num);
-  const pasos = (v.bloques || []).length ? `<div class="seccion"><span class="rotulo">qué vas a hacer</span></div><ol class="pasos">${v.bloques.map(b => `<li><time>${mmss(b.seg)}</time><span>${esc(b.nombre)}</span></li>`).join('')}</ol>` : '';
+  const pasos = (v.bloques || []).length ? `<div class="tarjeta"><div class="rotulo">Qué vas a hacer</div><ol class="pasos">${v.bloques.map(b => `<li><time>${mmss(b.seg)}</time><span>${esc(b.nombre)}</span></li>`).join('')}</ol></div>` : '';
   pinta(`<div class="hero">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : `<span class="sin">${loto('')}</span>`}
       <button class="volver" id="atras" aria-label="Volver a las rutinas">${ICON.regreso}</button>
       <button class="corazon" data-fav="${num}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de favoritas' : 'Guardar en favoritas'}">${ICON.corazon}</button>
-      <div class="sobre"><span class="rotulo">${esc([v.enfoque, v.coach ? 'con ' + v.coach : ''].filter(Boolean).join(' · '))}</span><h1>${esc(v.titulo)}</h1></div></div>
+      <div class="sobre"><span class="kicker"><i></i>${esc([v.disciplina, v.enfoque, v.coach ? 'con ' + v.coach : ''].filter(Boolean).join(' · ') || 'Hera Conmigo')}</span><h1>${esc(v.titulo)}</h1>
+        <span class="meta-t">${v.minutos ? `<span class="num">${v.minutos} min</span>` : ''}${v.intensidad ? `<span>${barras(v.intensidad)} ${esc(INTENSIDAD[v.intensidad])}</span>` : ''}</span></div>
+      <button class="ir" id="play" aria-label="${p ? 'Seguir' : 'Empezar'}">${ICON.play}</button></div>
     <div class="datos"><div><small>Duración</small><b>${v.minutos ? v.minutos + ' min' : '—'}</b></div><div><small>Intensidad</small><b>${v.intensidad ? esc(INTENSIDAD[v.intensidad]) : esc(nivelTxt(v))}</b></div><div><small>Necesitas</small><b>${esc(v.equipo || 'Tu mat')}</b></div></div>
     ${v.descripcion ? `<p>${esc(v.descripcion)}</p>` : ''}
     ${pasos}
@@ -631,6 +676,7 @@ function preparar(num) {
     $('atras').addEventListener('click', () => inicio());
     $('empezar').addEventListener('click', () => ver(num, 0));
     const s = $('seguir'); if (s) s.addEventListener('click', () => ver(num, p.t));
+    $('play').addEventListener('click', () => ver(num, p ? p.t : 0));
     $app.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', () => favorito(num)));
   });
 }
@@ -712,7 +758,7 @@ async function ver(num, desde = 0) {
   salirDelVideo();
   actual = 'ver'; numActual = num; intentos = 0; visto = vistoHoy(num); ultT = null; contado = false;
   const bs = v.bloques || [];
-  pinta(`<button class="enlace atras" id="atras">${ICON.regreso}Rutinas</button>
+  pinta(`<button class="atras-sala" id="atras"><span class="c">${ICON.regreso}</span>Rutinas</button>
     <div class="marco" id="marco"><video id="vid" playsinline preload="metadata" ${v.poster ? `poster="${esc(v.poster)}"` : ''}></video>
       <div class="capa"><div class="bl" id="bloque" hidden><small>Ahora</small><b></b><em></em></div><div class="rs" id="resta" hidden>Faltan<b></b></div></div>
       <button class="cerrar" id="achicar" hidden>Salir de pantalla completa</button></div>
@@ -723,9 +769,9 @@ async function ver(num, desde = 0) {
       <button class="mando grande" id="pausa" aria-label="Reproducir">${ICON.play}</button>
       <button class="mando" id="mas" aria-label="Adelante 10 segundos">${ICON.adelante10}<span class="n">10</span></button></div>
       <button class="mando lado" id="grande" aria-label="Pantalla completa">${ICON.completa}</button></div>
-    <div><div class="ficha">${barras(v.intensidad)}${[v.minutos ? v.minutos + ' min' : '', v.enfoque, nivelTxt(v)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>
-      <h1 class="titulo" style="font-size:34px;margin-top:10px">${esc(v.titulo)}</h1></div>
-    ${bs.length ? `<ol class="linea-tiempo" id="bloques">${bs.map((b, i) => `<li><button class="bloque" data-i="${i}"><i></i><time>${mmss(b.seg)}</time><span>${esc(b.nombre)}</span></button></li>`).join('')}</ol>` : ''}
+    <div class="panel"><div class="ficha">${barras(v.intensidad)}${[v.minutos ? v.minutos + ' min' : '', v.disciplina, v.enfoque, nivelTxt(v)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+      <h1 class="titulo" style="font-size:32px">${esc(v.titulo)}</h1>
+    ${bs.length ? `<ol class="linea-tiempo" id="bloques">${bs.map((b, i) => `<li><button class="bloque" data-i="${i}"><i></i><time>${mmss(b.seg)}</time><span>${esc(b.nombre)}</span></button></li>`).join('')}</ol>` : ''}</div>
     <button class="btn ${hechaHoy(num) ? 'hecho' : 'sec'}" id="hecha" ${hechaHoy(num) ? 'disabled' : ''}>${hechaHoy(num) ? `${ICON.palomita}Hecha hoy` : 'Ya la hice'}</button>
     <div id="fin"></div>`, async () => {
     const video = $('vid'), $b = $('bloque'), $r = $('resta'), $p = $('pausa'), $barra = $('barra');
