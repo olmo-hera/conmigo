@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3fURxY6U4Msg3wym0WVglFmGvAVjnJ+CsoaR7Od7Uzs=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YxZP8RUhgr3HydI+zHoDcxki9fBl03MbqigBbiNzfqY=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -124,7 +124,8 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .reserva .agenda{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);min-height:40px;align-self:flex-start}
 .reserva .agenda svg.i{width:16px;height:16px}
 .reserva .cargando{font-size:14px;padding:8px 0}
-.reserva .nota-res{font-size:12px;line-height:1.45;color:var(--gris);padding-top:6px;border-top:1px solid var(--lino)}
+.reserva .app-fit{margin-top:8px;text-decoration:none}
+.reserva .nota-res{font-size:12px;line-height:1.45;color:var(--gris);padding-top:2px}
 .reserva .nota-res b{font-weight:400;color:var(--carbon)}
 .resumen .sub{font-size:12px;color:var(--gris);line-height:1.35;margin-top:auto}
 .semanita{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
@@ -626,6 +627,9 @@ function rachaCard() {
     ${(r.semana || []).length === 7 ? `<div class="semanita" role="img" aria-label="Días que te moviste esta semana: ${r.semana.filter(d => d.si).length}">${r.semana.map((d, i) => `<span class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i></i>${LETRA[i]}</span>`).join('')}</div>` : ''}</div></div>`;
 }
 const AGENDA = 'https://www.herazenter.com/booking-calendar';
+// App Fit by Wix (Olmo 28-nov): ahí ya está dentro de su cuenta y reserva con su plan. La liga de invitación abre la app en
+// Hera (o la tienda para bajarla); Wix no deja ligar a la Agenda directo (petición pendiente), queda a un toque.
+const APP_FIT = 'https://fitness.wix.app/mobile.apps/IFgqw1o?ref=mam';
 const horaTxt = hhmm => { const [h, m] = hhmm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
 const diaTxt = ymd => ymd === S.hoy ? 'Hoy' : ymd === ymdMas(S.hoy, 1) ? 'Mañana' : (d => `${d.sem.charAt(0).toUpperCase() + d.sem.slice(1)} ${d.n}`)(diaDe(ymd));
 /** «Reserva en el estudio» (Olmo 27-nov, en lugar del reto): 3 clases de su plan con lugar, liga directa al formulario. */
@@ -634,12 +638,13 @@ function reservaCard() {
   const filas = h == null ? '<p class="texto cargando">Buscando clases con lugar…</p>'
     : S.sinClases ? '<p class="texto">Ya usaste las clases de este ciclo. Cuando se renueve tu membresía, aquí verás horarios para reservar.</p>'
     : !h.length ? '<p class="texto">Mira los horarios de esta semana en la agenda.</p>'
-    : `<ol class="horarios">${h.map(x => `<li><a class="hor" href="${esc(x.url)}" target="_blank" rel="noopener"><time><b>${esc(diaTxt(x.dia))}</b><span>${esc(horaTxt(x.hora))}</span></time>
+    : `<ol class="horarios">${h.map(x => `<li><a class="hor" href="${APP_FIT}" target="_blank" rel="noopener"><time><b>${esc(diaTxt(x.dia))}</b><span>${esc(horaTxt(x.hora))}</span></time>
         <span class="que"><b>${esc(x.servicio)}</b><small>${esc([x.coach ? 'con ' + x.coach : '', x.motivo === 'tu clase' ? '' : x.motivo].filter(Boolean).join(' · '))}</small></span>
         <span class="res">${x.lugares != null && x.lugares <= 3 ? `<small>${x.lugares === 1 ? 'Último lugar' : `${x.lugares} lugares`}</small>` : ''}<em>Reservar</em></span></a></li>`).join('')}</ol>`;
   return `<div class="tarjeta reserva" id="reserva"><span class="rotulo">Reserva en el estudio</span>${filas}
-    ${S.sinClases ? '' : '<p class="nota-res">Antes de confirmar, <b>inicia sesión</b> en herazenter.com con el correo de tu membresía. Si te pide pagar o elegir un paquete, no pagues: escríbenos por WhatsApp.</p>'}
-    <a class="agenda" href="${AGENDA}" target="_blank" rel="noopener">Ver toda la agenda ${ICON.flecha}</a></div>`;
+    ${S.sinClases ? '' : `<a class="btn pri app-fit" href="${APP_FIT}" target="_blank" rel="noopener">Reservar en la app Fit</a>
+    <p class="nota-res">Se abre <b>Fit by Wix</b> en Hera con tu cuenta: toca <b>Agenda</b> y reserva con tu membresía. Si no tienes la app, te lleva a bajarla.</p>`}
+    <a class="agenda" href="${AGENDA}" target="_blank" rel="noopener">O mira la agenda en la web ${ICON.flecha}</a></div>`;
 }
 let horariosP = null;
 /** Una sola petición en vuelo; la respuesta se descarta si mientras tanto cambió la cuenta (revisión 27-nov). */
