@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YxZP8RUhgr3HydI+zHoDcxki9fBl03MbqigBbiNzfqY=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vgI36fnvqoqBDk0TcFn7doFRt68upF3eA/+qTxYZlXU=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -132,8 +132,8 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .semanita span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--gris)}
 .semanita i{width:14px;height:14px;border-radius:50%;border:1px solid var(--linea-fuerte)}
 .semanita .si i{background:var(--carbon);border-color:var(--carbon)}
-.semanita .hoy i{border:1.5px solid var(--terracota)}
-.semanita .si.hoy i{background:var(--terracota);border-color:var(--terracota)}
+.semanita .hoy i{border:1.5px solid var(--carbon)}
+.semanita .si.hoy i{background:var(--carbon);border-color:var(--carbon)}
 .semanita .fut i{border-style:dashed;opacity:.55}
 .anillo{position:relative;width:62px;height:62px;flex:none}
 .anillo svg{width:62px;height:62px;transform:rotate(-90deg)}
@@ -285,14 +285,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .acciones{display:flex;flex-direction:column;gap:10px}
 /* El botón de empezar se queda al pie de la pantalla mientras se lee la lista de bloques. */
 .acciones.fija{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:18px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--marfil) 72%,rgba(246,241,234,0))}
-/* reproductor: sala oscura */
-body.sala{background:var(--noche);color:var(--marfil)}
-body.sala .top .marca,body.sala .top .salir{color:rgba(246,241,234,.88)}
-body.sala .top .marca em{border-left-color:rgba(246,241,234,.3)}
-body.sala .titulo,body.sala .enlace{color:var(--marfil)}
-body.sala p,body.sala .texto{color:rgba(246,241,234,.7)}
-body.sala .seccion::after{background:rgba(246,241,234,.14)}
-body.sala .rotulo{color:rgba(246,241,234,.85)}
+/* reproductor (desde 30-nov ya no es sala oscura: solo el video va negro) */
 .marco{position:relative;background:#000;margin:0 -20px;aspect-ratio:16/9;overflow:hidden}
 @media (min-width:640px){.marco{margin:0;border-radius:2px}}
 .marco video{width:100%;height:100%;display:block;background:#000}
@@ -349,31 +342,22 @@ body.sala .rotulo{color:rgba(246,241,234,.85)}
 .bloque[aria-current="true"]{color:var(--marfil)}
 .bloque[aria-current="true"] i{background:var(--terracota);border-color:var(--terracota);box-shadow:0 0 0 4px rgba(154,66,21,.25)}
 .bloque[aria-current="true"] time{color:var(--marfil)}
-body.sala .btn.sec{border-color:rgba(246,241,234,.4);color:var(--marfil)}
-body.sala .btn.hecho{border-color:var(--salvia);color:#B7BDA8}
-body.sala .aviso{color:var(--marfil)}
-body.sala .ficha{color:rgba(246,241,234,.6)}
-body.sala .ficha>span:not(.int)+span::before{background:rgba(246,241,234,.3)}
-body.sala .int i{background:rgba(246,241,234,.25)}
-body.sala .int i.on{background:var(--marfil)}
-body.sala .video .nombre{color:var(--marfil)}
 .fin{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:12px 0 6px}
 .curva{width:96px;height:12px;fill:none;stroke:var(--salvia);stroke-width:1}
 .fin .loto{width:44px;height:auto;fill:var(--salvia)}
 .fin h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:48px;line-height:1;color:var(--marfil)}
 .fin .racha-fin{font:italic 19px var(--serif);color:var(--crema)}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--carbon);color:var(--marfil);border-radius:2px;padding:14px 20px;font-size:13px;letter-spacing:.08em;z-index:40;max-width:calc(100% - 40px);text-align:center;animation:entra .3s ease-out;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-body.sala .toast{background:var(--marfil);color:var(--noche)}
 /* ── «Calma activa» (Olmo 27-nov): el sistema de tarjetas del inicio, también en la ficha del video y en el reproductor.
    Ver docs/CALMA_ACTIVA.md. Tarjetas de 18 px con sombra suave, botones de 12 px, rótulo con punto terracota y play redondo. */
-:root{--radio:18px;--radio-chico:12px;--sombra:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07);--sombra-oscura:0 10px 30px rgba(42,46,46,.18);--panel-sala:#343A3A}
+:root{--radio:18px;--radio-chico:12px;--sombra:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07);--linea-control:rgba(66,73,73,.6)}
 .btn,.cerrar,.toast{border-radius:var(--radio-chico)}
 .tarjeta{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:18px}
 .tarjeta>.rotulo{margin-bottom:10px}
 .kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(246,241,234,.85)}
 .kicker i{width:8px;height:8px;border-radius:50%;background:var(--terracota);flex:none}
 /* ficha del video */
-.hero{margin:0;border-radius:var(--radio);aspect-ratio:4/3;box-shadow:var(--sombra-oscura)}
+.hero{margin:0;border-radius:var(--radio);aspect-ratio:4/3}
 @media (min-width:640px){.hero{aspect-ratio:16/8;border-radius:var(--radio)}}
 .hero::after{background:linear-gradient(to top,rgba(42,46,46,.94) 0%,rgba(42,46,46,.25) 58%,rgba(42,46,46,.35) 100%)}
 .hero .sobre{left:20px;right:92px;bottom:20px;gap:8px}
@@ -389,11 +373,11 @@ body.sala .toast{background:var(--marfil);color:var(--noche)}
 .pasos li{border-bottom:1px solid var(--lino);padding:12px 0}
 .pasos li:first-child{border-top:0;padding-top:4px}
 .pasos li:last-child{border-bottom:0;padding-bottom:2px}
-.pasos time{font-family:var(--num);font-weight:500;letter-spacing:0;color:var(--terracota)}
-/* reproductor (sala oscura) */
+.pasos time{font-family:var(--num);font-weight:500;letter-spacing:0;color:var(--gris)}
+/* reproductor */
 .marco{margin:0;border-radius:var(--radio);box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .marco.lleno,.marco:fullscreen{border-radius:0}
-.panel{background:var(--panel-sala);border-radius:var(--radio);padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:var(--radio);padding:18px;display:flex;flex-direction:column;gap:14px}
 .panel .titulo{margin-top:0!important}
 .panel .linea-tiempo li{border-bottom-color:rgba(246,241,234,.08)}
 .panel .linea-tiempo li:first-child{border-top:0}
@@ -403,10 +387,61 @@ body.sala .toast{background:var(--marfil);color:var(--noche)}
 .panel .bloque[aria-current="true"] time{color:#D9A27F}
 .atras-sala{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin:-10px 0 -12px;min-height:44px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--marfil)}
 .atras-sala span.c{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(246,241,234,.1)}
-.fin{background:var(--panel-sala);border-radius:var(--radio);padding:26px 18px 22px}
+.fin{background:var(--protagonista);border-radius:var(--radio);padding:26px 18px 22px}
 .fin .racha-fin{font:500 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--crema);display:flex;align-items:center;gap:10px}
 .cuadro{border-radius:14px}.cuadro .min,.cuadro .hecho{border-radius:8px}
 .fin .racha-fin::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--terracota)}
+/* ── «Calma activa» clara (Olmo 30-nov: «los recuadros que quedaron obscuros… hazlo más claro»). La tarjeta protagonista ya no
+   es carbón: es lino con la foto a la derecha y texto carbón; la ficha y el reproductor también son claros: solo el video va negro. */
+:root{--protagonista:#EFE6DA;--sombra-prota:0 1px 2px rgba(66,73,73,.06),0 10px 28px rgba(66,73,73,.10)}
+.hoy-toca{background:var(--protagonista);color:var(--carbon);box-shadow:var(--sombra-prota)}
+.hoy-toca img{left:auto;right:0;width:52%;opacity:1}
+.hoy-toca .sin svg{fill:rgba(66,73,73,.08)}
+.hoy-toca::after{background:linear-gradient(90deg,var(--protagonista) 64%,rgba(239,230,218,.55) 80%,rgba(239,230,218,0) 96%)}
+.hoy-toca:has(img){padding-right:36%}
+.hoy-toca h2,.hoy-toca .meta-t{text-shadow:0 0 16px rgba(239,230,218,.9),0 0 4px rgba(239,230,218,.7)}
+.hoy-toca .kicker,.hero .kicker{color:var(--carbon)}
+.hoy-toca h2{color:var(--carbon)}
+.hoy-toca .meta-t,.hero .meta-t{color:var(--carbon)}
+.hoy-toca .meta-t .num,.hero .meta-t .num{color:var(--carbon)}
+.hoy-toca .int i,.hero .int i{background:var(--linea-fuerte)}.hoy-toca .int i.on,.hero .int i.on{background:var(--carbon)}
+.hoy-toca.bienvenida .sub-b{color:var(--carbon)}
+.slides{box-shadow:var(--sombra-prota)}
+/* ficha: la foto arriba y el texto abajo sobre lino (sin texto encima de la foto) */
+.hero,.hero:is(*){aspect-ratio:auto;max-height:none;display:flex;flex-direction:column;background:var(--protagonista);box-shadow:var(--sombra-prota)}
+.hero img,.hero .sin{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;opacity:1}
+.hero .sin{display:grid;background:#E8DDCF}.hero .sin svg{fill:rgba(66,73,73,.09)}
+.hero::after{display:none}
+.hero .sobre{position:relative;left:auto;right:auto;bottom:auto;padding:18px 92px 22px 20px;color:var(--carbon)}
+.hero .ir{bottom:22px}
+@media (min-width:640px){.hero img,.hero .sin{aspect-ratio:16/7}}
+.hero .volver,.corazon{background:rgba(255,255,255,.82);color:var(--carbon);box-shadow:0 1px 4px rgba(66,73,73,.12)}
+.corazon[aria-pressed="true"] svg.i{fill:var(--carbon)}
+.marco{box-shadow:var(--sombra-prota)}
+.atras-sala{color:var(--carbon)}.atras-sala span.c{background:#fff;box-shadow:var(--sombra)}
+.tiempo{color:var(--gris)}
+.segmentos span{background:rgba(66,73,73,.14)}
+.tiempo input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--terracota) var(--p,0%),rgba(66,73,73,.14) var(--p,0%))}
+.tiempo input::-moz-range-track{background:rgba(66,73,73,.14)}
+.tiempo input::-webkit-slider-thumb{background:var(--carbon)}
+.tiempo input::-moz-range-thumb{background:var(--carbon)}
+.mando{border-color:var(--linea-control);color:var(--carbon)}
+.mando.grande{background:var(--carbon);color:var(--marfil)}
+.panel{background:#fff;box-shadow:var(--sombra)}
+.linea-tiempo li,.panel .linea-tiempo li{border-bottom-color:var(--lino)}
+.linea-tiempo li:first-child{border-top-color:var(--lino)}
+.bloque,.bloque time{color:var(--gris)}
+.bloque i{border-color:var(--linea-fuerte)}
+.bloque[aria-current="true"],.bloque[aria-current="true"] time{color:var(--carbon)}
+.panel .bloque[aria-current="true"] time{color:var(--terracota)}
+.fin{background:var(--protagonista)}
+.fin h2{color:var(--carbon)}
+.fin p{color:var(--carbon)}
+.fin .racha-fin{color:var(--carbon)}
+.acceso .campo input{border-color:var(--linea-control)}.acceso .campo input:focus{border-color:var(--carbon)}
+.btn.hecho{border-color:var(--salvia-texto)}
+.capa{background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent)}
+.capa .bl small,.capa .rs,.capa .bl em{color:rgba(246,241,234,.9)}
 </style>
 </head>
 <body>
@@ -495,7 +530,6 @@ function sinPase(b) {
 let actual = null, toastT = null;
 function pinta(html, alPintar, { arriba = true, sala = false } = {}) {
   document.body.classList.toggle('sala', sala);
-  document.querySelector('meta[name="theme-color"]').content = sala ? '#2A2E2E' : '#F6F1EA';
   $app.innerHTML = `<section class="vista">${html}</section>`; if (arriba) window.scrollTo(0, 0);
   $salir.hidden = !S.pase || sala;
   const enEntrada = actual === 'entrar';   // en la entrada va el logotipo principal (Olmo 27-nov)
