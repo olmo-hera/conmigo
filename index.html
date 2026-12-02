@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-74bPDvox41x6q9u2n9PEd3wGRc7OMx3pmVdg95U6QJo=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vFD2JwdCJXcGgao0+gwWPPlenu04v3864+FeL1adT6E=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -315,6 +315,13 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .segmentos{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;display:flex;gap:3px}
 .segmentos span{flex:1 1 0;background:rgba(246,241,234,.2);border-radius:1px;overflow:hidden}
 .segmentos span i{display:block;height:100%;width:0;background:var(--terracota)}
+/* Globo de la barra (Olmo 2-dic): al pasar el mouse (o al arrastrar en el celular) dice de qué se trata ese bloque. */
+.globo{position:absolute;bottom:calc(100% + 2px);left:0;z-index:4;transform:translateX(-50%);pointer-events:none;display:flex;align-items:baseline;gap:7px;max-width:min(280px,78vw);
+  background:var(--carbon);color:var(--marfil);font:14px/1.3 var(--sans);padding:7px 11px;border-radius:8px;box-shadow:0 6px 18px rgba(42,46,46,.22);opacity:0;transition:opacity .12s}
+.globo.ver{opacity:1}
+.globo time{font-family:var(--num);font-weight:500;font-size:13px;color:#D9A27F;flex:none}
+.globo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segmentos span.sobre{background:rgba(246,241,234,.42)}
 .tiempo input{position:relative;-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
 .tiempo.con-seg input::-webkit-slider-runnable-track{background:transparent!important}
 .tiempo.con-seg input::-moz-range-track,.tiempo.con-seg input::-moz-range-progress{background:transparent}
@@ -421,6 +428,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .atras-sala{color:var(--carbon)}.atras-sala span.c{background:#fff;box-shadow:var(--sombra)}
 .tiempo{color:var(--gris)}
 .segmentos span{background:rgba(66,73,73,.14)}
+.segmentos span.sobre{background:rgba(66,73,73,.32)}
 .tiempo input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--terracota) var(--p,0%),rgba(66,73,73,.14) var(--p,0%))}
 .tiempo input::-moz-range-track{background:rgba(66,73,73,.14)}
 .tiempo input::-webkit-slider-thumb{background:var(--carbon)}
@@ -971,7 +979,7 @@ async function ver(num, desde = 0) {
       <div class="capa"><div class="bl" id="bloque" hidden><small>Ahora</small><b></b><em></em></div><div class="rs" id="resta" hidden>Faltan<b></b></div></div>
       <button class="cerrar" id="achicar" hidden>Salir de pantalla completa</button></div>
     <div id="verr" class="aviso" hidden></div>
-    <div class="tiempo${bs.length > 1 ? ' con-seg' : ''}"><span id="tActual">0:00</span><div class="pista">${bs.length > 1 ? `<div class="segmentos" id="segs">${bs.map(() => '<span><i></i></span>').join('')}</div>` : ''}<input type="range" id="barra" min="0" max="1000" value="0" step="1" aria-label="Avance del video"></div><span id="tTotal">${v.minutos ? mmss(v.minutos * 60) : '0:00'}</span></div>
+    <div class="tiempo${bs.length > 1 ? ' con-seg' : ''}"><span id="tActual">0:00</span><div class="pista">${bs.length > 1 ? `<div class="segmentos" id="segs">${bs.map(() => '<span><i></i></span>').join('')}</div>` : ''}<input type="range" id="barra" min="0" max="1000" value="0" step="1" aria-label="Avance del video">${bs.length ? '<div class="globo" id="globo" aria-hidden="true"><time></time><span></span></div>' : ''}</div><span id="tTotal">${v.minutos ? mmss(v.minutos * 60) : '0:00'}</span></div>
     <div class="mandos-fila"><button class="mando lado izq" id="airplay" aria-label="Ver en la tele (AirPlay)" hidden>${ICON.tele}</button><div class="mandos">
       <button class="mando" id="menos" aria-label="Atrás 10 segundos">${ICON.atras10}<span class="n">10</span></button>
       <button class="mando grande" id="pausa" aria-label="Reproducir">${ICON.play}</button>
@@ -998,6 +1006,37 @@ async function ver(num, desde = 0) {
     // Barra de tiempo: se arrastra para moverse (los segundos que se brinca no suman a lo visto: ver «seeking»).
     $barra.addEventListener('input', () => { arrastrando = true; $barra.style.setProperty('--p', $barra.value / 10 + '%'); if (video.duration) $('tActual').textContent = mmss(video.duration * $barra.value / 1000); });
     $barra.addEventListener('change', () => { arrastrando = false; if (video.duration) video.currentTime = video.duration * $barra.value / 1000; });
+    // Segmentos del tamaño de cada bloque, recortados a lo que dura el video (así coinciden con el control para moverse).
+    // Desde el principio (con los minutos de la ficha) y al cargar el video, no solo al correr: el globo cae en su tramo.
+    function pintarSegs(t) {
+      const segs = $('segs'), D = video.duration || (v.minutos ? v.minutos * 60 : 0); if (!segs || !D) return;
+      const fin = k => Math.min(D, bs[k + 1] ? bs[k + 1].seg : D);
+      [...segs.children].forEach((sp, k) => { const a = Math.min(D, bs[k].seg), z = fin(k), largo = z - a;
+        sp.hidden = largo <= 0; sp.style.flexGrow = Math.max(0.0001, largo); sp.firstChild.style.width = largo > 0 ? Math.max(0, Math.min(100, 100 * (t - a) / largo)) + '%' : '0%'; });
+    }
+    pintarSegs(0);
+    video.addEventListener('loadedmetadata', () => pintarSegs(video.currentTime || 0));
+    // Globo con el bloque bajo el mouse; en el celular sale mientras se arrastra (Olmo 2-dic).
+    const $g = $('globo');
+    if ($g) {
+      const durV = () => video.duration || (v.minutos ? v.minutos * 60 : 0);
+      const mostrar = frac => {
+        const D = durV(); if (!D) return;
+        frac = Math.max(0, Math.min(1, frac));
+        const t = frac * D, i = bloqueEn(v, t); if (i < 0) return ocultar();
+        $g.querySelector('time').textContent = mmss(bs[i].seg); $g.querySelector('span').textContent = bs[i].nombre;
+        const W = $barra.clientWidth, half = $g.offsetWidth / 2;
+        $g.style.left = Math.max(half, Math.min(W - half, frac * W)) + 'px';
+        $g.classList.add('ver');
+        const segs = $('segs'); if (segs) [...segs.children].forEach((sp, k) => sp.classList.toggle('sobre', k === i));
+      };
+      const ocultar = () => { $g.classList.remove('ver'); const segs = $('segs'); if (segs) [...segs.children].forEach(sp => sp.classList.remove('sobre')); };
+      $barra.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const r = $barra.getBoundingClientRect(); mostrar((e.clientX - r.left) / r.width); } });
+      $barra.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !arrastrando) ocultar(); });
+      $barra.addEventListener('input', () => mostrar($barra.value / 1000));
+      $barra.addEventListener('change', ocultar);
+      $barra.addEventListener('blur', ocultar);
+    }
     // AirPlay (Safari): el botón sale solo si hay una tele o bocina disponible.
     if (window.WebKitPlaybackTargetAvailabilityEvent) video.addEventListener('webkitplaybacktargetavailabilitychanged', e => { $('airplay').hidden = e.availability !== 'available'; });
     $('airplay').addEventListener('click', () => { try { video.webkitShowPlaybackTargetPicker(); } catch (_) {} });
@@ -1019,10 +1058,7 @@ async function ver(num, desde = 0) {
         $r.hidden = false; $r.querySelector('b').textContent = mmss(video.duration - t);
         if (!arrastrando) { const p = Math.min(1000, Math.round(1000 * t / video.duration)); $barra.value = p; $barra.style.setProperty('--p', p / 10 + '%'); }
         $('tActual').textContent = mmss(t); $('tTotal').textContent = mmss(video.duration);
-        const segs = $('segs');
-        // Segmentos del tamaño de cada bloque, recortados a lo que dura el video (así coinciden con el control para moverse).
-        if (segs) { const D = video.duration, fin = k => Math.min(D, bs[k + 1] ? bs[k + 1].seg : D); [...segs.children].forEach((sp, k) => { const a = Math.min(D, bs[k].seg), z = fin(k), largo = z - a;
-          sp.hidden = largo <= 0; sp.style.flexGrow = Math.max(0.0001, largo); sp.firstChild.style.width = largo > 0 ? Math.max(0, Math.min(100, 100 * (t - a) / largo)) + '%' : '0%'; }); }
+        pintarSegs(t);
       }
     });
     video.addEventListener('seeking', () => { ultT = null; });
