@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zlOGXtBhJaqj1nu3RvUtsxAEXvgaOqZvA1Rd+Xb4ck4=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-74bPDvox41x6q9u2n9PEd3wGRc7OMx3pmVdg95U6QJo=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -638,7 +638,7 @@ async function cargar() {
   const b = await api('conmigoInicio', { pase: S.pase });
   if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso">${esc(msj(b))}</div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => $('otra').addEventListener('click', cargar)); }
   Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 },
-    hoy: b.hoy || '', favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false });
+    hoy: b.hoy || '', favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0 });
   inicio();
 }
 function fechaCorta(ymd) { const d = diaDe(ymd); return `${d.sem} ${d.n} de ${d.mes}`; }
@@ -749,7 +749,8 @@ const diaTxt = ymd => ymd === S.hoy ? 'Hoy' : ymd === ymdMas(S.hoy, 1) ? 'Mañan
 function reservaCard() {
   const h = S.horarios;
   const filas = h == null ? '<p class="texto cargando">Buscando clases con lugar…</p>'
-    : S.sinClases ? '<p class="texto">Ya usaste las clases de este ciclo. Cuando se renueve tu membresía, aquí verás horarios para reservar.</p>'
+    : S.sinClases ? `<p class="texto">${S.reservadas > 0 ? 'Ya reservaste todas las clases de este ciclo.' : 'Ya usaste las clases de este ciclo.'}
+        Cuando se renueve tu membresía, aquí verás horarios para reservar.</p>`
     : !h.length ? '<p class="texto">Mira los horarios de esta semana en la agenda.</p>'
     : `<ol class="horarios">${h.map(x => `<li><a class="hor" href="${APP_FIT}" target="_blank" rel="noopener"><time><b>${esc(diaTxt(x.dia))}</b><span>${esc(horaTxt(x.hora))}</span></time>
         <span class="que"><b>${esc(x.servicio)}</b><small>${esc([x.coach ? 'con ' + x.coach : '', x.motivo === 'tu clase' ? '' : x.motivo].filter(Boolean).join(' · '))}</small></span>
@@ -768,7 +769,7 @@ function cargarHorarios() {
   horariosP = (async () => {
     const b = await api('conmigoHorarios', { pase });
     if (pase !== S.pase) return;
-    if (b && b.ok) { S.horarios = Array.isArray(b.horarios) ? b.horarios : []; S.sinClases = !!b.sinClases; S.horariosT = Date.now(); }
+    if (b && b.ok) { S.horarios = Array.isArray(b.horarios) ? b.horarios : []; S.sinClases = !!b.sinClases; S.reservadas = Math.max(0, +b.reservadas || 0); S.horariosT = Date.now(); }
     else if (S.horarios == null) S.horarios = [];
     const el = $('reserva'); if (el && actual === 'inicio') el.outerHTML = reservaCard();
   })().finally(() => { horariosP = null; });
