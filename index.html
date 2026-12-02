@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vgI36fnvqoqBDk0TcFn7doFRt68upF3eA/+qTxYZlXU=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9zE35vpltJVL1DIf/a+SnBpjh+udmSKpEoIUvq32OQI=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -151,7 +151,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
    movimiento corto al tocar. La línea editorial se queda: serif para títulos, un solo acento. */
 .num{font-family:var(--num);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
 .btn,.mando,.opc,.pestana,.abrir,.toca,.dia,.corazon{transition:transform .14s ease-out,opacity .2s}
-.btn:active,.mando:active,.opc:active,.abrir:active,.dia:active{transform:scale(.97)}
+.btn:active,.mando:active,.opc:active,.abrir:active,.dia:active,.rdia:not(:disabled):active{transform:scale(.97)}
 .corazon.late{animation:late .42s cubic-bezier(.3,1.6,.5,1)}
 @keyframes late{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .grilla .video{animation:entra .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
@@ -442,6 +442,41 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .btn.hecho{border-color:var(--salvia-texto)}
 .capa{background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent)}
 .capa .bl small,.capa .rs,.capa .bl em{color:rgba(246,241,234,.9)}
+/* Reto de diciembre (Olmo 1-dic): anillo X de 16 y los 16 días; los que aún no tienen video, en gris «por revelar». */
+.reto{display:flex;flex-direction:column;gap:12px}
+.reto-cab{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.reto-cab .texto{font-size:14px;line-height:1.45;margin-top:4px}
+.dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:18px;border:0;margin:0 -18px;padding:2px 18px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dias::-webkit-scrollbar{display:none}
+.rdia{flex:0 0 92px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 10px 11px;border-radius:12px;background:var(--marfil);color:var(--carbon);position:relative;min-height:96px}
+.rdia .d{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+.rdia.hecho .d{color:var(--carbon)}
+.rdia strong{font-family:var(--num);font-weight:600;font-size:15px;color:var(--carbon)}
+.rdia .t{font-size:12px;line-height:1.3;color:var(--carbon);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rdia.hoy{box-shadow:inset 0 0 0 1.5px var(--carbon)}
+.rdia.hecho{background:var(--lino)}
+.rdia .ok{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--carbon);color:var(--marfil)}
+.rdia .ok svg.i{width:12px;height:12px;stroke-width:2.2}
+.rdia.gris{background:transparent;box-shadow:inset 0 0 0 1px var(--linea-fuerte);cursor:default}
+.rdia.gris .d,.rdia.gris strong,.rdia.gris .t{color:var(--gris)}
+.rdia.gris.hoy{box-shadow:inset 0 0 0 1.5px var(--carbon)}
+.rdia.gris.hecho{background:var(--lino)}
+.rdia.gris.hecho .d{color:var(--carbon)}
+.reto .anillo .avance{stroke:var(--carbon)}
+.rdia.gris .t{font-style:italic;font-family:var(--serif);font-size:14px}
+.rdia:disabled{opacity:1}
+.video.gris .cuadro{background:var(--lino)}
+.video.gris .cuadro .sin svg{fill:rgba(94,110,117,.18)}
+.grilla-gris{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+.grilla-gris .cuadro{aspect-ratio:4/3}
+.grilla-gris .video{gap:8px}
+.video.gris .nombre{font-size:18px}
+.video.gris .nombre .num{font-style:normal;font-size:16px;font-weight:500;letter-spacing:0;color:var(--gris)}
+.mas-revelar{font-size:14px;color:var(--gris);margin-top:-4px}
+.video.gris .ficha{font-size:12px}
+@media (min-width:640px){.grilla-gris{grid-template-columns:repeat(3,1fr)}}
+.video.gris .nombre{color:var(--gris);font-style:italic}
+.video.gris .ficha{color:var(--gris)}
 </style>
 </head>
 <body>
@@ -635,7 +670,10 @@ function sugerencias(excluir = null) {
 }
 /** Carrusel de 3 banners (Olmo 27-nov): se desliza solo cada 6 s y con el dedo; puntos abajo. */
 function bannerSugerido() {
-  const sg = sugerencias(); if (!sg.length) return '';
+  const hoyR = retoDias().find(d => d.fecha === S.hoy && d.v && !hechaHoy(d.v.num));
+  let sg = sugerencias();
+  if (hoyR) sg = [{ v: hoyR.v, motivo: `Hoy toca · día ${hoyR.dia} del reto` }, ...sg.filter(x => x.v.num !== hoyR.v.num)].slice(0, 3);
+  if (!sg.length) return '';
   const una = ({ v, motivo }, i) => `<button class="hoy-toca" data-num="${v.num}">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : `<span class="sin">${loto('')}</span>`}<span class="kicker"><i></i>${esc(motivo)}</span>
     <h2>${esc(v.titulo)}</h2><span class="meta-t">${v.minutos ? `<span class="num">${v.minutos} min</span>` : ''}${v.disciplina ? `<span>${esc(v.disciplina)}</span>` : ''}${v.intensidad ? `<span>${barras(v.intensidad)} ${esc(INTENSIDAD[v.intensidad])}</span>` : ''}</span>
     <span class="ir" aria-hidden="true">${ICON.play}</span></button>`;
@@ -652,6 +690,46 @@ function animarSlides() {
   const parar = () => { clearInterval(giro); giro = null; giroParado = true; };
   ['pointerdown', 'touchstart', 'mouseenter', 'focusin'].forEach(ev => el.parentNode.addEventListener(ev, parar, { passive: true }));
   if (!giroParado && !matchMedia('(prefers-reduced-motion: reduce)').matches) giro = setInterval(() => { if (!el.isConnected || actual !== 'inicio') { clearInterval(giro); giro = null; return; } if (document.visibilityState === 'visible') ir((actualI() + 1) % n); }, 6000);
+}
+/** Días del reto (Olmo 1-dic): cada fecha del calendario con su video si ya está publicado; si no, «por revelar».
+ *  Un día queda hecho si ese día marcó alguna rutina (revisión 1-dic: misma regla de fechas que progresoReto). */
+const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const diaLargo = ymd => { const d = diaDe(ymd); return `${DIAS_LARGOS[new Date(ymd + 'T18:00:00Z').getUTCDay()]} ${d.n} de ${d.mes}`; };
+function retoDias() {
+  const pub = new Map(S.videos.map(v => [v.num, v])), hechos = new Set(S.hechas.map(h => h.ymd));
+  return S.calendario.map((c, i) => ({ ...c, dia: i + 1, v: pub.get(c.num) || null, hecho: hechos.has(c.fecha) }));
+}
+/** «Reto de diciembre»: anillo X de 16, una línea de qué toca y los 16 días en fila (los que faltan, en gris). */
+function retoCard() {
+  const ds = retoDias(); if (!ds.length) return '';
+  const { hechos, total } = S.reto.total ? S.reto : { hechos: 0, total: ds.length };
+  const C = 2 * Math.PI * 26, k = total ? Math.min(1, hechos / total) : 0;
+  const hoy = ds.find(d => d.fecha === S.hoy), sig = ds.find(d => d.fecha > S.hoy);
+  const sub = hoy ? (hoy.hecho ? `Día ${hoy.dia} listo. Cada día que marcas una rutina suma al reto.` : hoy.v ? `Hoy toca el día ${hoy.dia}: <b>${esc(hoy.v.titulo)}</b>.` : `Hoy es el día ${hoy.dia}. Su rutina se revela muy pronto; mientras, repite tu favorita.`)
+    : S.hoy < ds[0].fecha ? `Empieza el ${esc(diaLargo(ds[0].fecha))}.`
+    : sig ? `El día ${sig.dia} es el ${esc(diaLargo(sig.fecha))}. Mientras, repite tu favorita.`
+    : `Terminó el reto: hiciste ${hechos} de ${total}.`;
+  const dia = d => {
+    const f = diaDe(d.fecha), cls = ['rdia', d.fecha === S.hoy ? 'hoy' : '', d.hecho ? 'hecho' : '', d.v ? '' : 'gris'].filter(Boolean).join(' ');
+    const que = d.v ? d.v.titulo : d.fecha < S.hoy ? 'Llega pronto' : 'Por revelar';
+    const aria = `Día ${d.dia}, ${diaLargo(d.fecha)}: ${d.v ? d.v.titulo : 'rutina ' + que.toLowerCase()}${d.hecho ? ', hecho' : ''}`;
+    return `<button class="${cls}" data-fecha="${d.fecha}"${d.v ? ` data-num="${d.v.num}"` : ' disabled'} aria-label="${esc(aria)}"><span class="d">Día ${d.dia}</span><strong>${esc(f.sem)} ${f.n}</strong><span class="t">${esc(que)}</span>${d.hecho ? `<span class="ok">${ICON.palomita}</span>` : ''}</button>`;
+  };
+  return `<div class="tarjeta reto" id="reto"><div class="reto-cab"><div><span class="rotulo">Reto de diciembre</span><p class="texto">${sub}</p></div>
+    <div class="anillo" role="img" aria-label="${hechos} de ${total} días del reto"><svg viewBox="0 0 62 62"><circle class="base" cx="31" cy="31" r="26"/><circle class="avance" cx="31" cy="31" r="26" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - k)).toFixed(1)}"/></svg><b>${hechos}/${total}</b></div></div>
+    <div class="dias" id="dias">${ds.map(dia).join('')}</div></div>`;
+}
+/** «Por revelar» al final de la biblioteca: las próximas 4 rutinas del calendario que aún no están publicadas (Olmo: «en gris»). */
+function porRevelar() {
+  const pub = new Set(S.videos.map(v => v.num)), vistos = new Set();
+  const ds = retoDias().filter(d => !pub.has(d.num) && d.fecha >= S.hoy && !vistos.has(d.num) && vistos.add(d.num));
+  if (!ds.length) return '';
+  const mas = ds.length - 4;
+  return `<div class="seccion"><span class="rotulo">por revelar</span></div><div class="grilla-gris">${ds.slice(0, 4).map(d => {
+    const f = diaDe(d.fecha), dl = DIAS_LARGOS[new Date(d.fecha + 'T18:00:00Z').getUTCDay()];
+    return `<div class="video gris"><div class="cuadro"><span class="sin">${loto('')}</span></div>
+      <div class="nombre">${esc(dl.charAt(0).toUpperCase() + dl.slice(1))} <span class="num">${f.n}</span></div><div class="ficha"><span>Día ${d.dia} del reto · por revelar</span></div></div>`;
+  }).join('')}</div>${mas > 0 ? `<p class="mas-revelar">Y ${mas} ${mas === 1 ? 'rutina más' : 'rutinas más'} en diciembre.</p>` : ''}`;
 }
 /** «Tu racha en Hera» a lo ancho: el número y la semana en una fila. */
 function rachaCard() {
@@ -721,19 +799,21 @@ function inicio({ arriba = true } = {}) {
   pinta(`<div><div class="rotulo">${esc(hoyTxt)}</div><h1 class="titulo" style="margin-top:8px">${S.nombre ? `Hola, <span class="cursiva">${esc(S.nombre)}</span>` : 'Hola'}</h1></div>
     ${bannerSugerido()}
     ${rachaCard()}
+    ${retoCard()}
     ${reservaCard()}
     ${continuar.length ? `<div class="seccion"><span class="rotulo">continuar</span></div><div class="carrusel">${continuar.map(tarjetaVideo).join('')}</div>` : ''}
     <div class="pestanas" role="group" aria-label="Tipo de rutina">${tabs.map(([v, t]) => `<button class="pestana" data-vista="${v}" aria-pressed="${f.vista === v}">${t}</button>`).join('')}</div>
     <div class="barra-filtros"><button class="filtrar" id="filtrar">${ICON.filtros}Filtrar</button>${extra.map(([k, t]) => `<button class="etq" data-quitar="${k}" aria-label="Quitar ${esc(t)}">${esc(t)}${ICON.cerrar}</button>`).join('')}<span class="cuenta">${lista.length} ${lista.length === 1 ? 'rutina' : 'rutinas'}</span></div>
-    ${lista.length ? `<div class="grilla">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>` : `<div class="vacio"><p>${!S.videos.length ? 'Las primeras rutinas llegan en diciembre.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`}
+    ${lista.length ? `<div class="grilla">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>${f.vista === 'todas' && !extra.length ? porRevelar() : ''}` : `<div class="vacio"><p>${!S.videos.length ? 'Las primeras rutinas llegan en diciembre.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`}
     <div class="cierre">${CURVA}${loto('')}<p>Nos vemos en el mat, donde estés.</p><span class="texto">Cada semana llegan rutinas nuevas.</span></div>`, () => {
     $app.querySelectorAll('#slides [data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
     animarSlides(); cargarHorarios();
+    { const fila = $('dias'), h = fila && (fila.querySelector('.rdia.hoy') || [...fila.children].find(x => x.dataset.fecha > S.hoy) || fila.lastElementChild); if (h) fila.scrollLeft += h.getBoundingClientRect().left - fila.getBoundingClientRect().left - 18; }
     $('filtrar').addEventListener('click', abrirFiltros);
     if (arriba) contar($('cifraRacha'));
     $app.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { S.f.vista = b.dataset.vista; inicio({ arriba: false }); }));
     $app.querySelectorAll('[data-quitar]').forEach(b => b.addEventListener('click', () => { S.f[b.dataset.quitar] = ['grupo', 'tipo'].includes(b.dataset.quitar) ? '' : 0; inicio({ arriba: false }); }));
-    $app.querySelectorAll('.abrir[data-num], .dia[data-num]:not([disabled])').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
+    $app.querySelectorAll('.abrir[data-num], .dia[data-num]:not([disabled]), .rdia[data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
     $app.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', () => favorito(+b.dataset.fav)));
   }, { arriba });
 }
