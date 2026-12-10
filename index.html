@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vFD2JwdCJXcGgao0+gwWPPlenu04v3864+FeL1adT6E=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zdv4aVKnduWqVo0ie7GgECnz1pdKhaT7VcPY2ATq80M=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -295,13 +295,10 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .marco.lleno video{object-fit:contain}
 .capa{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px 38px;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent);pointer-events:none}
 .capa .bl{min-width:0}
-.capa .bl small,.capa .rs{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,241,234,.72)}
+.capa .bl small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,241,234,.72)}
 .capa .bl b{display:block;font-family:var(--serif);font-weight:500;font-size:21px;color:var(--marfil);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .capa .bl em{display:block;font-family:var(--serif);font-style:italic;font-size:15px;color:rgba(246,241,234,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.capa .rs{flex:none;text-align:right}
-.capa .rs b{display:block;font-family:var(--num);font-weight:600;font-size:26px;letter-spacing:-.02em;color:var(--marfil);font-variant-numeric:tabular-nums;margin-top:2px}
 .marco.lleno .capa .bl b,.marco:fullscreen .capa .bl b{font-size:30px}
-.marco.lleno .capa .rs b,.marco:fullscreen .capa .rs b{font-size:40px}
 .capa .bl.cambio{animation:cambio .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes cambio{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
 .cuenta321{position:absolute;inset:0;z-index:3;display:grid;place-items:center;align-content:center;gap:6px;background:rgba(42,46,46,.78);color:var(--marfil);text-align:center}
@@ -309,7 +306,6 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .cuenta321 b{font-family:var(--num);font-weight:600;font-size:120px;line-height:1;letter-spacing:-.04em;animation:latido .9s ease-out}
 @keyframes latido{0%{transform:scale(1.35);opacity:0}25%{opacity:1}100%{transform:scale(1)}}
 .cuenta321 button{margin-top:8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,241,234,.75);min-height:44px}
-.cerrar{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:2;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--marfil);background:rgba(0,0,0,.4);border:1px solid rgba(246,241,234,.35);border-radius:2px;min-height:44px;padding:0 16px}
 .tiempo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-family:var(--num);font-weight:500;font-size:13px;color:rgba(246,241,234,.6);font-variant-numeric:tabular-nums;margin-top:-8px}
 .pista{position:relative;height:28px}
 .segmentos{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;display:flex;gap:3px}
@@ -358,7 +354,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 /* ── «Calma activa» (Olmo 27-nov): el sistema de tarjetas del inicio, también en la ficha del video y en el reproductor.
    Ver docs/CALMA_ACTIVA.md. Tarjetas de 18 px con sombra suave, botones de 12 px, rótulo con punto terracota y play redondo. */
 :root{--radio:18px;--radio-chico:12px;--sombra:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07);--linea-control:rgba(66,73,73,.6)}
-.btn,.cerrar,.toast{border-radius:var(--radio-chico)}
+.btn,.toast{border-radius:var(--radio-chico)}
 .tarjeta{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:18px}
 .tarjeta>.rotulo{margin-bottom:10px}
 .kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(246,241,234,.85)}
@@ -449,7 +445,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .acceso .campo input{border-color:var(--linea-control)}.acceso .campo input:focus{border-color:var(--carbon)}
 .btn.hecho{border-color:var(--salvia-texto)}
 .capa{background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent)}
-.capa .bl small,.capa .rs,.capa .bl em{color:rgba(246,241,234,.9)}
+.capa .bl small,.capa .bl em{color:rgba(246,241,234,.9)}
 /* Reto de diciembre (Olmo 1-dic): anillo X de 16 y los 16 días; los que aún no tienen video, en gris «Próximamente». */
 .reto{display:flex;flex-direction:column;gap:12px}
 .reto-cab{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -486,6 +482,23 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 @media (min-width:640px){.grilla-gris{grid-template-columns:repeat(3,1fr)}}
 .video.gris .nombre{color:var(--gris);font-style:italic}
 .video.gris .ficha{color:var(--gris)}
+/* Pantalla completa (Olmo 10-dic): la barra de tiempo y los mandos pasan encima del video; salen al mover el mouse (o al tocar
+   en el celular) y se esconden solos a los 2.5 s mientras el video corre. En pausa se quedan. */
+.controles{display:contents}
+.marco .controles{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:6px;padding:44px max(20px,4vw,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(20px,4vw,env(safe-area-inset-left));background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));transition:opacity .25s ease}
+.marco .tiempo{margin-top:0;color:rgba(246,241,234,.85)}
+.marco .segmentos span{background:rgba(246,241,234,.28)}
+.marco .segmentos span.sobre{background:rgba(246,241,234,.5)}
+.marco .tiempo input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--terracota) var(--p,0%),rgba(246,241,234,.28) var(--p,0%))}
+.marco .tiempo input::-moz-range-track{background:rgba(246,241,234,.28)}
+.marco .tiempo input::-webkit-slider-thumb{background:var(--marfil)}
+.marco .tiempo input::-moz-range-thumb{background:var(--marfil)}
+.marco .tiempo.con-seg input::-moz-range-track,.marco .tiempo.con-seg input::-moz-range-progress{background:transparent}
+.marco .mandos-fila{margin-top:0}
+.marco .mando{border-color:rgba(246,241,234,.45);color:var(--marfil)}
+.marco .mando.grande{background:var(--marfil);color:var(--carbon)}
+.marco.quieto{cursor:none}
+.marco.quieto .controles{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -516,7 +529,7 @@ const ICON = {
   corazon: ic('<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>'),
   play: ic('<path d="M8 5.8v12.4L18.5 12z"/>'), pausa: ic('<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/>'),
   atras10: ic('<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M6.6 3.6 7.1 7l3.4-.5"/>'), adelante10: ic('<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17.4 3.6 16.9 7l-3.4-.5"/>'),
-  completa: ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), palomita: ic('<path d="M5 12.5 9.5 17 19 7.5"/>'),
+  completa: ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), achicar: ic('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'), palomita: ic('<path d="M5 12.5 9.5 17 19 7.5"/>'),
   filtros: ic('<path d="M4 7h16M7 12h10M10 17h4"/>'), flecha: ic('<path d="M5 12h14M13 6l6 6-6 6"/>'), regreso: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   cerrar: ic('<path d="M7 7l10 10M17 7 7 17"/>'), tele: ic('<path d="M5 17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-1"/><path d="M12 15l5 6H7z"/>') };
 const ERRORES = {
@@ -914,7 +927,7 @@ function salirDelVideo() {
   const v = $('vid');
   if (v && numActual != null) { const vv = videoDe(numActual); if (vv && vv.umbral && visto >= vv.umbral) marcarVista(numActual);   // revisión 27-nov
     guardarPos(numActual, v.currentTime || 0, v.duration || 0); reportar(true); }
-  detener(); soltarPantalla(); clearInterval(reporte); reporte = null; numActual = null;
+  detener(); soltarPantalla(); clearInterval(reporte); reporte = null; numActual = null; clearTimeout(quietoT);
   document.documentElement.style.overflow = '';
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
@@ -976,28 +989,38 @@ async function ver(num, desde = 0) {
   const bs = v.bloques || [];
   pinta(`<button class="atras-sala" id="atras"><span class="c">${ICON.regreso}</span>Rutinas</button>
     <div class="marco" id="marco"><video id="vid" playsinline preload="metadata" ${v.poster ? `poster="${esc(v.poster)}"` : ''}></video>
-      <div class="capa"><div class="bl" id="bloque" hidden><small>Ahora</small><b></b><em></em></div><div class="rs" id="resta" hidden>Faltan<b></b></div></div>
-      <button class="cerrar" id="achicar" hidden>Salir de pantalla completa</button></div>
+      <div class="capa"><div class="bl" id="bloque" hidden><small>Ahora</small><b></b><em></em></div></div></div>
     <div id="verr" class="aviso" hidden></div>
-    <div class="tiempo${bs.length > 1 ? ' con-seg' : ''}"><span id="tActual">0:00</span><div class="pista">${bs.length > 1 ? `<div class="segmentos" id="segs">${bs.map(() => '<span><i></i></span>').join('')}</div>` : ''}<input type="range" id="barra" min="0" max="1000" value="0" step="1" aria-label="Avance del video">${bs.length ? '<div class="globo" id="globo" aria-hidden="true"><time></time><span></span></div>' : ''}</div><span id="tTotal">${v.minutos ? mmss(v.minutos * 60) : '0:00'}</span></div>
+    <div class="controles" id="controles"><div class="tiempo${bs.length > 1 ? ' con-seg' : ''}"><span id="tActual">0:00</span><div class="pista">${bs.length > 1 ? `<div class="segmentos" id="segs">${bs.map(() => '<span><i></i></span>').join('')}</div>` : ''}<input type="range" id="barra" min="0" max="1000" value="0" step="1" aria-label="Avance del video">${bs.length ? '<div class="globo" id="globo" aria-hidden="true"><time></time><span></span></div>' : ''}</div><span id="tTotal">${v.minutos ? mmss(v.minutos * 60) : '0:00'}</span></div>
     <div class="mandos-fila"><button class="mando lado izq" id="airplay" aria-label="Ver en la tele (AirPlay)" hidden>${ICON.tele}</button><div class="mandos">
       <button class="mando" id="menos" aria-label="Atrás 10 segundos">${ICON.atras10}<span class="n">10</span></button>
       <button class="mando grande" id="pausa" aria-label="Reproducir">${ICON.play}</button>
       <button class="mando" id="mas" aria-label="Adelante 10 segundos">${ICON.adelante10}<span class="n">10</span></button></div>
-      <button class="mando lado" id="grande" aria-label="Pantalla completa">${ICON.completa}</button></div>
+      <button class="mando lado" id="grande" aria-label="Pantalla completa">${ICON.completa}</button></div></div>
     <div class="panel"><div class="ficha">${barras(v.intensidad)}${[v.minutos ? v.minutos + ' min' : '', v.disciplina, v.enfoque, nivelTxt(v)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>
       <h1 class="titulo" style="font-size:32px">${esc(v.titulo)}</h1>
     ${bs.length ? `<ol class="linea-tiempo" id="bloques">${bs.map((b, i) => `<li><button class="bloque" data-i="${i}"><i></i><time>${mmss(b.seg)}</time><span>${esc(b.nombre)}</span></button></li>`).join('')}</ol>` : ''}</div>
     <button class="btn ${hechaHoy(num) ? 'hecho' : 'sec'}" id="hecha" ${hechaHoy(num) ? 'disabled' : ''}>${hechaHoy(num) ? `${ICON.palomita}Hecha hoy` : 'Ya la hice'}</button>
     <div id="fin"></div>`, async () => {
-    const video = $('vid'), $b = $('bloque'), $r = $('resta'), $p = $('pausa'), $barra = $('barra');
+    const video = $('vid'), $b = $('bloque'), $p = $('pausa'), $barra = $('barra');
     $('atras').addEventListener('click', () => inicio());
     $('menos').addEventListener('click', () => { video.currentTime = Math.max(0, video.currentTime - 10); });
     $('mas').addEventListener('click', () => { video.currentTime = Math.min(video.duration || 1e9, video.currentTime + 10); });
     $p.addEventListener('click', () => { video.paused ? video.play().catch(() => {}) : video.pause(); });
-    video.addEventListener('click', () => { video.paused ? video.play().catch(() => {}) : video.pause(); });
+    // Con los controles escondidos, el primer toque (dedo) solo los muestra; con el mouse basta moverlo.
+    // Con el dedo, .quieto se queda hasta después del click: así ese toque cae en el video y no aprieta un botón escondido.
+    const $m = $('marco'); let tocoQuieto = false, tqT = null;
+    const revelar = () => { clearTimeout(tqT); tocoQuieto = false; despertar(); };
+    $m.addEventListener('pointerdown', e => {
+      punteroMouse = e.pointerType === 'mouse';
+      tocoQuieto = !punteroMouse && $m.classList.contains('quieto');
+      if (!tocoQuieto) despertar();
+    });
+    $m.addEventListener('pointerup', () => { if (tocoQuieto) { clearTimeout(tqT); tqT = setTimeout(revelar, 400); } });   // por si no llega el click
+    $m.addEventListener('pointercancel', () => { if (tocoQuieto) revelar(); });
+    $m.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { punteroMouse = true; despertar(); } });
+    video.addEventListener('click', () => { if (tocoQuieto) return revelar(); video.paused ? video.play().catch(() => {}) : video.pause(); });
     $('grande').addEventListener('click', () => pantallaCompleta(video));
-    $('achicar').addEventListener('click', () => casiCompleta(false));
     sesionMedia(v, video);
     $app.querySelectorAll('.bloque').forEach(b => b.addEventListener('click', () => { video.currentTime = bs[+b.dataset.i].seg; video.play().catch(() => {}); }));
     $('hecha').addEventListener('click', () => hecha(num));
@@ -1055,15 +1078,14 @@ async function ver(num, desde = 0) {
         $app.querySelectorAll('.bloque').forEach(x => x.setAttribute('aria-current', +x.dataset.i === i));
       }
       if (video.duration) {
-        $r.hidden = false; $r.querySelector('b').textContent = mmss(video.duration - t);
         if (!arrastrando) { const p = Math.min(1000, Math.round(1000 * t / video.duration)); $barra.value = p; $barra.style.setProperty('--p', p / 10 + '%'); }
         $('tActual').textContent = mmss(t); $('tTotal').textContent = mmss(video.duration);
         pintarSegs(t);
       }
     });
     video.addEventListener('seeking', () => { ultT = null; });
-    video.addEventListener('play', () => { $p.innerHTML = ICON.pausa; $p.setAttribute('aria-label', 'Pausa'); pedirPantalla(); });
-    video.addEventListener('pause', () => { $p.innerHTML = ICON.play; $p.setAttribute('aria-label', 'Reproducir'); soltarPantalla(); guardarPos(num, video.currentTime, video.duration || 0); reportar(); });
+    video.addEventListener('play', () => { $p.innerHTML = ICON.pausa; $p.setAttribute('aria-label', 'Pausa'); pedirPantalla(); despertar(); });
+    video.addEventListener('pause', () => { $p.innerHTML = ICON.play; $p.setAttribute('aria-label', 'Reproducir'); soltarPantalla(); despertar(); guardarPos(num, video.currentTime, video.duration || 0); reportar(); });
     video.addEventListener('ended', () => terminar(num, video));
     video.addEventListener('error', () => { if (!hls) renovar(video); });
     clearInterval(reporte); reporte = setInterval(() => { if (!video.paused) reportar(); }, 30000);
@@ -1085,10 +1107,39 @@ async function ver(num, desde = 0) {
 /** Pantalla completa del marco (con el bloque y el tiempo) y de lado. En iPhone (sin pantalla completa de un <div>) es
  *  «casi completa» con CSS para no perder esa capa. */
 function casiCompleta(on) {
-  const m = $('marco'), b = $('achicar'); if (!m) return;
-  m.classList.toggle('lleno', on); if (b) b.hidden = !on;
+  const m = $('marco'); if (!m) return;
+  m.classList.toggle('lleno', on);
   document.documentElement.style.overflow = on ? 'hidden' : '';
+  acomodarControles();
 }
+/** En pantalla completa los controles van dentro del marco (encima del video); al salir regresan debajo. */
+let quietoT = null, punteroMouse = true;
+function enCompleta() { const m = $('marco'); return !!m && (document.fullscreenElement === m || m.classList.contains('lleno')); }
+function acomodarControles() {
+  const m = $('marco'), c = $('controles'); if (!m || !c) return;
+  const dentro = enCompleta(), foco = c.contains(document.activeElement) ? document.activeElement : null;
+  if (dentro && c.parentNode !== m) m.appendChild(c);
+  if (!dentro && c.parentNode === m) ($('verr') || m).after(c);
+  if (foco && document.activeElement !== foco) try { foco.focus({ preventScroll: true }); } catch (_) {}
+  const g = $('grande'); if (g) { g.innerHTML = dentro ? ICON.achicar : ICON.completa; g.setAttribute('aria-label', dentro ? 'Salir de pantalla completa' : 'Pantalla completa'); }
+  despertar();
+}
+/** Muestra los controles y, si el video corre en pantalla completa, los esconde a los 2.5 s sin mover el mouse. */
+function despertar() {
+  const m = $('marco'), v = $('vid'); if (!m) return;
+  m.classList.remove('quieto'); clearTimeout(quietoT);
+  if (!enCompleta() || !v || v.paused) return;
+  quietoT = setTimeout(() => {
+    const c = $('controles');
+    if (enCompleta() && !v.paused && !(c && ((punteroMouse && c.matches(':hover')) || c.querySelector(':focus-visible')))) m.classList.add('quieto');
+  }, 2500);
+}
+document.addEventListener('fullscreenchange', acomodarControles);
+document.addEventListener('keydown', e => {
+  if (!enCompleta()) return;
+  if (e.key === 'Escape' && $('marco').classList.contains('lleno')) return casiCompleta(false);
+  despertar();
+});
 async function pantallaCompleta(video) {
   const m = $('marco');
   if (m.classList.contains('lleno')) return casiCompleta(false);
