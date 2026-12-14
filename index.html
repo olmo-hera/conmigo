@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OY44mhM9mz+du+qi1dMJX9UPTOO/4p5iojfqM4t9rDM=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LOaYoGDSt0B2pAmDgloRnQlYSrQSTdqzQqzl2BYg2c0=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -500,6 +500,12 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .marco .mando.grande{background:var(--marfil);color:var(--carbon)}
 .marco.quieto{cursor:none}
 .marco.quieto .controles{opacity:0;pointer-events:none}
+/* 14-dic: liga a recepción por WhatsApp (toma el color del texto que la rodea) y aviso de salud */
+.wa{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.salud{font-size:13px;line-height:1.55;color:var(--gris)}
+.hoja.salud-hoja{border-radius:18px 18px 0 0}
+.salud-t{font-size:30px;margin:2px 0 12px}
+.salud-x{font-size:15px;line-height:1.55;color:var(--tinta)}
 </style>
 </head>
 <body>
@@ -543,6 +549,23 @@ const SIN_MEMBRESIA = {
   paquete: 'Hera Conmigo viene incluido en las membresías. Tu plan es un paquete: si te pasas a una membresía, lo tienes desde el primer día. Pregúntale a recepción por WhatsApp.',
   pausada: 'Tu membresía está en pausa. Hera Conmigo se vuelve a abrir en cuanto la reanudes.',
   ninguno: 'No encontramos una membresía activa con este correo. Hera Conmigo viene incluido en todas las membresías de Hera Zenter.' };
+// Recepción por WhatsApp (14-dic): la frase se vuelve liga a wa.me con un mensaje ya escrito según el caso.
+const waUrl = t => `https://wa.me/523338063361?text=${encodeURIComponent(t)}`;
+const WA_ENTRAR = 'Hola, no puedo entrar a Hera Conmigo';
+const WA_TEXTO = new Map([[ERRORES.agotado, WA_ENTRAR], [SIN_MEMBRESIA.paquete, 'Hola, tengo un paquete y quiero saber cómo pasarme a una membresía para tener Hera Conmigo']]);
+const RE_WA = /(?:Escríbele|Pregúntale) a recepción por WhatsApp/;
+/** Pone un mensaje como texto; si menciona a recepción por WhatsApp, esa frase va como liga (con DOM, sin innerHTML). */
+function ponTexto(el, t) {
+  t = String(t == null ? '' : t); el.textContent = '';
+  const m = RE_WA.exec(t);
+  if (!m) { el.textContent = t; return; }
+  const a = document.createElement('a');
+  a.className = 'wa'; a.href = waUrl(WA_TEXTO.get(t) || WA_ENTRAR); a.target = '_blank'; a.rel = 'noopener'; a.textContent = m[0];
+  el.append(t.slice(0, m.index), a, t.slice(m.index + m[0].length));
+}
+// Aviso de salud (14-dic): una línea en cada ficha y, la primera vez que da play en este aparato, una hoja con «Entendido».
+const SALUD = 'Escucha a tu cuerpo: si sientes dolor, detente. Si estás embarazada, en posparto o con una lesión, consulta a tu médico antes de empezar.';
+const LLAVE_SALUD = 'hera_conmigo_salud';
 const GRUPOS = ['Cuerpo completo', 'Core', 'Glúteo y piernas', 'Espalda y hombros', 'Brazos', 'Movilidad'];
 const INTENSIDAD = { 1: 'Suave', 2: 'Media', 3: 'Alta' };
 const S = { pase: null, nombre: '', videos: [], calendario: [], hechas: [], vistos: [], reto: { hechos: 0, total: 0 }, hoy: '', favoritos: new Set(), racha: null, horarios: null, horariosT: 0,
@@ -638,19 +661,20 @@ function entrar(aviso = '') {
       <span class="sub-b">Con tus coaches de siempre, donde&nbsp;estés.</span></div>
     <form class="acceso" id="f" novalidate>
       <div class="rotulo">Entra con tu correo</div>
-      ${aviso ? `<div class="aviso">${esc(aviso)}</div>` : ''}
+      ${aviso ? '<div class="aviso" id="avisoE"></div>' : ''}
       <div class="campo"><label for="email">Correo</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></div>
       <div class="campo"><label for="ult4">Últimos 4 dígitos de tu celular</label><input id="ult4" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></div>
       <div id="err" class="aviso" hidden></div>
       <button class="btn pri" id="ir" type="submit">Entrar</button>
       <p class="nota">Este celular te recordará 30 días.</p>
     </form></div>
-    <p class="pie">¿No puedes entrar? Escríbele a recepción por WhatsApp.</p>`, () => {
+    <p class="pie">¿No puedes entrar? <a class="wa" href="${esc(waUrl(WA_ENTRAR))}" target="_blank" rel="noopener">Escríbele a recepción por WhatsApp</a>.</p>`, () => {
+    if (aviso) ponTexto($('avisoE'), aviso);
     $('f').addEventListener('submit', async ev => {
       ev.preventDefault();
       if ($('ir').disabled) return;   // ya va entrando (el envío solo del 4º dígito más un «Ir» no mandan dos veces)
       const email = $('email').value.trim(), ult4 = $('ult4').value.replace(/\D/g, '');
-      const err = t => { $('err').textContent = t; $('err').hidden = false; };
+      const err = t => { ponTexto($('err'), t); $('err').hidden = false; };
       if (!email) return err(ERRORES.correo);
       if (ult4.length !== 4) return err(ERRORES.ult4);
       $('ir').disabled = true; $('ir').textContent = 'Entrando…'; $('err').hidden = true;
@@ -672,7 +696,7 @@ function entrar(aviso = '') {
 async function cargar() {
   pinta(`<div class="portada">${loto('loto')}<p class="cursiva" style="font-size:22px;color:var(--carbon)">Preparando tu práctica…</p></div>`);
   const b = await api('conmigoInicio', { pase: S.pase, pantalla: PANTALLA });
-  if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso">${esc(msj(b))}</div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => $('otra').addEventListener('click', cargar)); }
+  if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso" id="cerr"></div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => { ponTexto($('cerr'), msj(b)); $('otra').addEventListener('click', cargar); }); }
   Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 },
     hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0 });
   inicio();
@@ -913,14 +937,32 @@ function preparar(num) {
     <div class="datos"><div><small>Duración</small><b>${v.minutos ? v.minutos + ' min' : '—'}</b></div><div><small>Intensidad</small><b>${v.intensidad ? esc(INTENSIDAD[v.intensidad]) : esc(nivelTxt(v))}</b></div><div><small>Necesitas</small><b>${esc(v.equipo || 'Tu mat')}</b></div></div>
     ${v.descripcion ? `<p>${esc(v.descripcion)}</p>` : ''}
     ${pasos}
+    <p class="salud">${esc(SALUD)}</p>
     <div class="acciones fija">${p ? `<button class="btn acento" id="seguir">Seguir en ${mmss(p.t)}</button><button class="btn sec" id="empezar">Desde el inicio</button>` : `<button class="btn acento" id="empezar">Empezar ${ICON.flecha}</button>`}</div>
     <p class="pie">Pon el celular de lado para verlo en grande.<br>La pantalla no se apagará mientras entrenas.</p>`, () => {
     $('atras').addEventListener('click', () => inicio());
-    $('empezar').addEventListener('click', () => ver(num, 0));
-    const s = $('seguir'); if (s) s.addEventListener('click', () => ver(num, p.t));
-    $('play').addEventListener('click', () => ver(num, p ? p.t : 0));
+    $('empezar').addEventListener('click', () => conAvisoSalud(() => ver(num, 0)));
+    const s = $('seguir'); if (s) s.addEventListener('click', () => conAvisoSalud(() => ver(num, p.t)));
+    $('play').addEventListener('click', () => conAvisoSalud(() => ver(num, p ? p.t : 0)));
     $app.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', () => favorito(num)));
   });
+}
+/** La primera vez que da play en este aparato (no en la tele), el aviso de salud; con «Entendido» se guarda y arranca. */
+function conAvisoSalud(seguir) {
+  if (PANTALLA === 'tele' || lsLeer(LLAVE_SALUD, null)) return seguir();
+  if (document.querySelector('.salud-hoja')) return;
+  const velo = document.createElement('div'); velo.className = 'velo';
+  const hoja = document.createElement('div'); hoja.className = 'hoja salud-hoja';
+  hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-modal', 'true'); hoja.setAttribute('aria-labelledby', 'saludT');
+  hoja.innerHTML = `<div class="asa"></div><h2 class="titulo salud-t" id="saludT">Antes de <span class="cursiva">empezar</span></h2>
+    <p class="salud-x">${esc(SALUD)}</p><button class="btn pri" id="saludOk">Entendido</button>`;
+  const tecla = e => { if (e.key === 'Escape') cerrar(); };
+  const cerrar = () => { velo.remove(); hoja.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', tecla); };
+  velo.addEventListener('click', cerrar);   // tocar fuera solo cierra: no cuenta como leído ni arranca
+  hoja.querySelector('#saludOk').addEventListener('click', () => { lsGuardar(LLAVE_SALUD, Date.now()); cerrar(); seguir(); });
+  document.addEventListener('keydown', tecla);
+  document.body.append(velo, hoja); document.documentElement.style.overflow = 'hidden';
+  hoja.querySelector('#saludOk').focus();
 }
 
 // ------------------------------------------------------------------ reproductor
