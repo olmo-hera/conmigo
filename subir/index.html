@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bCseFAtP5SttuMnfXusc85/O27JmlAScqzVlAMsodPA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data: blob:; connect-src https://www.herazenter.com 'self' https://upload.wixmp.com; media-src blob: https://repackager.wixmp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mZfl1Xb+GfQVzPsg6/XdVDHgtMS+FbuS3LxT40lCZQg=' https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data: blob:; connect-src https://www.herazenter.com 'self' https://upload.wixmp.com https://repackager.wixmp.com; media-src blob: https://repackager.wixmp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -137,6 +137,9 @@ h1.titulo{font-family:var(--serif);font-weight:400;color:var(--carbon);font-size
 .avance .barra{height:4px;border-radius:2px;background:rgba(66,73,73,.14);overflow:hidden}
 .avance .barra i{display:block;height:100%;width:0;background:var(--terracota);transition:width .3s}
 .avance .datos{display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-weight:500;font-size:13px;color:var(--gris);font-variant-numeric:tabular-nums}
+.marcar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:12px}
+.marcar .seg{font-family:var(--num);font-weight:500;font-size:15px;color:var(--carbon);font-variant-numeric:tabular-nums}
+.marcar .destino{font-size:13px;color:var(--gris);line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .ok{display:inline-flex;align-items:center;gap:8px;color:var(--salvia-texto);font-size:15px}
 .nota{font-size:14px;line-height:1.5;color:var(--carbon);border-left:2px solid var(--linea-fuerte);padding:2px 0 2px 12px}
 .nota.alerta{border-left-color:var(--terracota)}
@@ -186,12 +189,18 @@ input[type=range]{width:100%;accent-color:var(--carbon);height:32px}
    Para el equipo: entra con su correo + 4 últimos del celular (como Conmigo) si su correo está en la lista del equipo
    (secreto conmigo_admins); se sube el video FINAL directo a Wix (la página no lo procesa), se escoge la portada, se escriben los bloques a
    mano, se llena la ficha y se publica. Guarda SOLO el token, en sessionStorage (hera_subir_token): dura lo que la pestaña y
-   no pasa a otras pestañas (sí lo podría leer otra página del mismo origen abierta en ESTA pestaña, como Conmigo, que carga hls.js de cdnjs con SRI). Todo con esc(). */
+   no pasa a otras pestañas (sí lo podría leer otra página del mismo origen abierta en ESTA pestaña, como Conmigo, que carga hls.js de cdnjs con SRI).
+   Esta página también carga hls.js (mismo archivo y SRI que Conmigo), solo al tocar «Ver video». Todo con esc(). */
 const LOCAL = /\.localhost$/.test(location.hostname);
 const DEV = new URLSearchParams(location.search).has('dev');
 const API_URL = LOCAL ? '/_functions/checkinApi' : `https://www.herazenter.com/${DEV ? '_functions-dev' : '_functions'}/checkinApi`;
 const LLAVE = 'hera_subir_token';
 const MB = 1024 * 1024, TOPE_CUERPO = 3900, ENCUESTA_MS = 20000;
+// Tope de peso del video: el de Wix para videos del Media Manager (Help Center «Supported Media File Types and File Sizes»: 4GB).
+// El mismo número va en el backend (conmigoAdmin.js).
+const TOPE_VIDEO_GB = 4;
+const HLS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js';   // los mismos que web/conmigo.html
+const HLS_SRI = 'sha384-V5ruNBgmYcC3SJRUQeNykAAAgde5gOFq/Hu0CZj7bygDP0yRIhkvX8+w0u/7mRvr';
 const GRUPOS = ['Cuerpo completo', 'Core', 'Glúteo y piernas', 'Espalda y hombros', 'Brazos', 'Movilidad'];
 const NIVELES = ['Todos', 'Esencial', 'Reto'];
 const INTENSIDAD = { 1: 'Suave', 2: 'Media', 3: 'Alta' };
@@ -200,7 +209,8 @@ const AVISO_SEGURIDAD = 'Si sientes dolor, detente. Si estás embarazada, en pos
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const FALTA = { video: 'el video', 'video-procesando': 'que Wix termine de procesar el video', 'video-fallo': 'un video que Wix sí pueda procesar (súbelo otra vez)',
-  'video-publico': 'que el video sea privado (súbelo otra vez)', 'video-no-existe': 'el video (Wix ya no lo tiene: súbelo otra vez)', portada: 'la portada', titulo: 'el título', minutos: 'los minutos', bloques: 'al menos 2 bloques bien escritos' };
+  'video-publico': 'que el video sea privado (súbelo otra vez)', 'video-no-existe': 'el video (Wix ya no lo tiene: súbelo otra vez)',
+  'video-relleno': 'el video de verdad (el que tiene es el de relleno, de prueba)', portada: 'la portada', titulo: 'el título', minutos: 'los minutos', bloques: 'al menos 2 bloques bien escritos' };
 const $app = document.getElementById('app'), $salir = document.getElementById('salir');
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -243,8 +253,18 @@ async function api(accion, datos = {}, reintento = false) {
   return b;
 }
 const ERRORES = { red: 'Sin conexión. Revisa el internet e intenta de nuevo.', wix: 'Wix no respondió. Intenta de nuevo en un momento.',
-  demasiadas: 'Demasiadas subidas en una hora. Espera un rato y vuelve a intentar.', largo: 'La ficha es muy larga para guardarse de una vez: acorta la descripción o los bloques.' };
-const msjDe = b => b.msj || ERRORES[b.error] || ERRORES.wix;
+  demasiadas: 'Demasiadas subidas en una hora. Espera un rato y vuelve a intentar.', largo: 'La ficha es muy larga para guardarse de una vez: acorta la descripción o los bloques.',
+  espacio: 'Ya no hay espacio en Wix para más videos. Avísale a Olmo.', peso: `El video pesa más de lo que Wix acepta (máx. ${TOPE_VIDEO_GB} GB). Expórtalo más ligero.`,
+  video: 'Este video no se puede ver aquí: no se subió desde esta página. Si es el correcto, publícala; si no, sube el video desde aquí.' };
+// espacio y peso: siempre el texto de la página (con el tope y a quién avisar), aunque el servidor mande otro.
+const msjDe = b => (b.error === 'espacio' || b.error === 'peso' ? ERRORES[b.error] : b.msj) || ERRORES[b.error] || ERRORES.wix;
+/** Respuesta de error del PUT a upload.wixmp.com → el mismo mensaje que si lo dijera el API (cuota → espacio; tamaño → peso). */
+function errorPut(status, texto) {
+  const t = String(texto || '');
+  if (/QUOTA/i.test(t)) return ERRORES.espacio;
+  if (status === 413 || /FILE_SIZE|SIZE_OVER|TOO_LARGE|too large/i.test(t)) return ERRORES.peso;
+  return 'Wix no aceptó el archivo (' + status + ').';
+}
 /** Error de entrar. «No existe», «dígitos mal» y «no está en la lista» llegan iguales (403 verificacion) a propósito. */
 const errorEntrar = b => b.status === 403 ? 'El correo o los dígitos no coinciden, o ese correo no tiene acceso a esta página.'
   : b.error === 'espera' ? `Espera ${Math.max(1, +b.segundos || 1)} segundos y vuelve a intentar.`
@@ -373,7 +393,7 @@ function lista() {
    (vista previa); subida = la subida en curso; archivo = lo que dice Wix del fileId (READY | PENDING | FAILED). */
 let encuestaT = null;
 function salirDelEditor() {
-  clearTimeout(encuestaT); encuestaT = null;
+  clearTimeout(encuestaT); encuestaT = null; detenerHls();
   const e = S.ed; if (!e) return;
   if (e.subida && e.subida.xhr) e.subida.xhr.abort();
   if (e.local && e.local.url) URL.revokeObjectURL(e.local.url);
@@ -381,7 +401,7 @@ function salirDelEditor() {
   S.ed = null;
 }
 /** ¿Hay algo que se pierde si se cierra? Cambios, una subida en curso o un video nuevo esperando a Wix para cambiarse. */
-const sinGuardar = () => !!(S.ed && (S.ed.subida || S.ed.cambios || (S.ed.nuevo && S.ed.nuevo.estado === 'PENDING')));
+const sinGuardar = () => !!(S.ed && (S.ed.subida || S.ed.cambios || S.ed.videoSinGuardar || (S.ed.nuevo && (S.ed.nuevo.estado === 'PENDING' || (S.ed.nuevo.estado === 'READY' && S.ed.nuevo.privado !== false)))));
 window.addEventListener('beforeunload', ev => { if (sinGuardar()) { ev.preventDefault(); ev.returnValue = ''; } });
 
 function editor(num) {
@@ -398,10 +418,11 @@ function editor(num) {
       publicarDesde: fila && fila.publicarDesde ? String(fila.publicarDesde) : '', orden: fila && fila.orden != null ? fila.orden : '' },
     bloques: bl.length ? bl : [{ t: '0:00', nombre: 'Bienvenida' }],
     archivo: fila && fila.fileId ? { estado: fila.estado === 'publicado' ? 'READY' : fila.archivo || null, privado: null } : null,
-    local: null, subida: null, portadaUrl: null, recorte: null, error: null
+    local: null, remoto: null, activo: null, subida: null, portadaUrl: null, recorte: null, error: null
   };
   pintaEditor();
-  if (S.ed.v.fileId && S.ed.archivo && S.ed.archivo.estado !== 'READY') revisarArchivo();
+  // No publicada: se pregunta a Wix aunque diga READY, para saber cuánto dura el video y si es el de relleno.
+  if (S.ed.v.fileId && S.ed.archivo && (S.ed.archivo.estado !== 'READY' || S.ed.estado !== 'publicado')) revisarArchivo();
 }
 const E = () => S.ed;
 function marcarCambio() { const e = E(); if (e) { e.cambios = true; e.rev++; pintaPublicar(); pintaAsi(); } }
@@ -457,7 +478,7 @@ function pintaEditor() {
     el.addEventListener('input', () => { E().v[k] = el.value; cuenta(k); quitarError(k); marcarCambio(); if (k === 'titulo') pintaCabecera(); });
     cuenta(k);
   }
-  $('#f-minutos').addEventListener('input', ev => { const x = E(); x.v.minutos = ev.target.value; x.minutosAuto = false; quitarError('minutos'); validarBloquesUI(); marcarCambio(); });
+  $('#f-minutos').addEventListener('input', ev => { const x = E(); x.v.minutos = ev.target.value; x.minutosAuto = false; quitarError('minutos'); validarBloquesUI(); ayudaMinutos(); marcarCambio(); });
   $('#avisos').addEventListener('click', () => {
     const x = E(), d = limpio(x.v.descripcion);
     if (d.includes(AVISO_SEGURIDAD)) return toast('Ya tiene los avisos de seguridad.');
@@ -470,7 +491,7 @@ function pintaEditor() {
   $('#grupos').addEventListener('click', ev => { const b = ev.target.closest('[data-grupo]'); if (!b) return; const g = E().v.grupos; g.has(b.dataset.grupo) ? g.delete(b.dataset.grupo) : g.add(b.dataset.grupo); quitarError('grupos'); pintaChips(); marcarCambio(); });
   $('#agregarBloque').addEventListener('click', () => agregarBloque());
   $('#despedida').addEventListener('click', () => {
-    const x = E(), ult = x.bloques.reduce((m, b) => Math.max(m, leerT(b.t) ?? 0), 0), dur = x.local && x.local.dur;
+    const x = E(), ult = x.bloques.reduce((m, b) => Math.max(m, leerT(b.t) ?? 0), 0), dur = durVideo();
     const t = dur ? Math.max(ult + 30, Math.floor(dur - 60)) : ult + 60;
     agregarBloque({ t: mmss(t), nombre: 'Despedida' });
   });
@@ -511,16 +532,41 @@ function pintaAsi() {
 }
 function ayudaMinutos() {
   const e = E(), el = $('#ayudaMin'); if (!el) return;
-  el.textContent = e.local && e.local.dur ? `El video dura ${mmss(e.local.dur)}.` : '';
+  // Sin video en la página, la duración que dio Wix (conmigoAdminArchivo).
+  const d = durVideo() || (e.archivo && e.archivo.segundos) || 0, min = +e.v.minutos || 0;
+  // La misma regla que la guarda del servidor al publicar: más de 40 % y más de 3 min de diferencia.
+  const raro = d && min && Math.abs(min * 60 - d) > Math.max(0.4 * d, 180);
+  el.textContent = d ? `El video dura ${mmss(d)}.${raro ? ' No cuadra con los minutos: revisa que sea el video correcto.' : ''}` : '';
 }
 
 // ---- 3.1 video: vista previa local + subida directa a Wix (PUT a la liga) + espera a que Wix lo procese
-/** La vista previa del video elegido en esta compu. Se arma UNA vez por archivo (repintar el estado no la recarga). */
+/** Duración del video que se ve en la página: el elegido en esta compu o el de Wix («Ver video»). 0 si no hay o no carga. */
+const durVideo = () => { const e = E(); return (e && ((e.local && e.local.dur) || (e.remoto && e.remoto.dur))) || 0; };
+/** El video que se ve arriba: el elegido en esta compu (blob:) o el que ya está en Wix (HLS, «Ver video»). Se arma UNA vez por
+ *  archivo (repintar el estado no lo recarga). Abajo, «Usar este segundo» para los tiempos de los bloques. */
 function pintaMarco() {
   const e = E(), m = $('#marco'); if (!m) return;
-  if (!e.local) { m.innerHTML = ''; return; }
-  m.innerHTML = `<div class="marco"><video id="prev" src="${esc(e.local.url)}" controls playsinline preload="metadata"></video></div>`;
+  detenerHls();
+  if (!e.local && !e.remoto) { m.innerHTML = ''; return; }
+  m.innerHTML = `<div class="marco"><video id="prev" ${e.local ? `src="${esc(e.local.url)}"` : ''} controls playsinline preload="metadata"></video></div>
+    <div class="marcar"><button class="btn sec chico" type="button" id="usarSeg">Usar este segundo</button><span class="seg" id="segT">0:00</span><span class="destino" id="segDestino"></span>
+    ${e.remoto ? '<button class="enlace" type="button" id="cerrarVer">Cerrar video</button>' : ''}</div>`;
   const pv = $('#prev');
+  $('#usarSeg').addEventListener('click', usarSegundo);
+  pv.addEventListener('timeupdate', pintaMarcar); pv.addEventListener('seeked', pintaMarcar);
+  pintaMarcar();
+  if (e.remoto) {
+    const r = e.remoto;
+    $('#cerrarVer').addEventListener('click', cerrarRemoto);
+    pv.addEventListener('loadedmetadata', () => {
+      const x = E(); if (!x || x.remoto !== r) return;
+      r.dur = Number.isFinite(pv.duration) && pv.duration > 0 ? pv.duration : 0;
+      ayudaMinutos(); pintaBloques();
+    }, { once: true });
+    pv.addEventListener('error', () => { if (!hls) falloRemoto(); });
+    poner(pv, r.url).catch(() => { cerrarRemoto(); toast('No se pudo cargar el reproductor. Revisa el internet e intenta de nuevo.'); });
+    return;
+  }
   pv.addEventListener('loadedmetadata', () => {
     const x = E(); if (!x || !x.local) return;
     x.local.dur = Number.isFinite(pv.duration) && pv.duration > 0 ? pv.duration : 0;   // algunos archivos dicen Infinity hasta recorrerlos
@@ -532,6 +578,67 @@ function pintaMarco() {
   }, { once: true });
   pv.addEventListener('seeked', cuadroVivo);
   pv.addEventListener('error', () => toast('Esta compu no puede mostrar el video (la subida sigue). Prueba en Chrome o Safari.'), { once: true });
+}
+/** El segundo donde va el video y a qué bloque iría: el bloque cuyo TIEMPO tocaste al último, o uno nuevo. */
+function pintaMarcar() {
+  const e = E(), pv = $('#prev'), seg = $('#segT'), dest = $('#segDestino'); if (!e || !pv || !seg || !dest) return;
+  seg.textContent = mmss(Math.round(pv.currentTime || 0));
+  const i = e.activo ? e.bloques.indexOf(e.activo) : -1, n = i > 0 ? limpio(e.bloques[i].nombre) : '';
+  dest.textContent = i > 0 ? `→ bloque ${i + 1}${n ? ' «' + n + '»' : ''}` : '→ bloque nuevo';
+}
+/** «Usar este segundo»: llena el tiempo del bloque activo (redondeado a segundos) o agrega un bloque nuevo en ese segundo. */
+function usarSegundo() {
+  const e = E(), pv = $('#prev'); if (!e || !pv) return;
+  if (!durVideo()) return toast('El video todavía no carga.');
+  const t = mmss(Math.round(pv.currentTime || 0)), i = e.activo ? e.bloques.indexOf(e.activo) : -1;
+  if (i > 0) { e.bloques[i].t = t; e.activo = null; ordenarBloques(); marcarCambio(); pintaMarcar(); return; }
+  agregarBloque({ t, nombre: '' });
+}
+
+// ---- 3.1b «Ver video»: el video que ya está en Wix, con la misma liga y el mismo reproductor que Conmigo (HLS; hls.js si el
+// navegador no lo trae). La liga caduca (conmigoAdminVer: 60 min) y nunca se escribe en ningún lado.
+let hls = null, hlsCargado = null;
+const nativoHls = () => !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+function cargarHls() {
+  if (window.Hls) return Promise.resolve(window.Hls);
+  if (!hlsCargado) hlsCargado = new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = HLS_SRC; s.integrity = HLS_SRI; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+    s.onload = () => window.Hls ? ok(window.Hls) : mal(new Error('hls')); s.onerror = () => { hlsCargado = null; mal(new Error('hls')); };
+    document.head.appendChild(s);
+  });
+  return hlsCargado;
+}
+function detenerHls() { if (hls) { try { hls.destroy(); } catch (_) {} hls = null; } }
+async function poner(video, url) {
+  detenerHls();
+  if (nativoHls()) { video.src = url; return; }
+  const Hls = await cargarHls();
+  if (!video.isConnected) return;                                  // se cerró mientras bajaba hls.js
+  if (!Hls.isSupported()) { video.src = url; return; }
+  hls = new Hls({ enableWorker: false, capLevelToPlayerSize: true });
+  hls.on(Hls.Events.ERROR, (_, d) => { if (d && d.fatal) falloRemoto(); });
+  hls.loadSource(url); hls.attachMedia(video);
+}
+function falloRemoto() { cerrarRemoto(); toast('No se pudo reproducir el video (la liga dura 1 hora). Toca «Ver video» otra vez.', 6000); }
+function cerrarRemoto() {
+  detenerHls();
+  const e = E(); if (!e || !e.remoto) return;
+  e.remoto = null;
+  pintaMarco(); pintaVideo(); pintaBloques(); ayudaMinutos();
+}
+async function verVideo() {
+  const e = E(); if (!e || !e.v.fileId || e.local || e.viendo) return;
+  const fileId = e.v.fileId;
+  e.viendo = true; pintaVideo();
+  const b = await api('conmigoAdminVer', { fileId });
+  e.viendo = false;
+  if (E() !== e || b.sesion) return;
+  if (e.local || e.v.fileId !== fileId) return pintaVideo();      // eligió otro video mientras tanto
+  if (!b.ok || !/^https:\/\//.test(String(b.url || ''))) { pintaVideo(); return toast(msjDe(b)); }
+  e.remoto = { url: String(b.url), dur: 0 };
+  pintaMarco(); pintaVideo();
+  const m = $('#marco'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function pintaVideo() {
   const e = E(), caja = $('#video'); if (!caja) return;
@@ -551,11 +658,14 @@ function pintaVideo() {
         : '<div class="botones"><button class="btn sec chico" type="button" id="cancelarSubida">Cancelar subida</button></div><p class="texto">No cierres esta pestaña mientras sube.</p>'}` : ''}
     ${estadoWix}
     ${estadoNuevo}
+    ${!s && !e.local && !e.remoto && e.v.fileId && a && a.estado === 'READY' ? `<button class="btn sec" type="button" id="verVideo" ${e.viendo ? 'disabled' : ''}>${e.viendo ? 'Abriendo el video…' : 'Ver video'}</button>` : ''}
     ${s ? '' : `<label class="btn ${e.v.fileId ? 'sec' : 'pri'} elegir">${ICON.subir}${e.v.fileId || e.local ? 'Reemplazar video' : 'Elegir video'}<input type="file" id="archivoVideo" accept="video/mp4,video/quicktime"></label>`}
+    ${s ? '' : `<p class="texto chico">MP4 o MOV de hasta ${TOPE_VIDEO_GB} GB.</p>`}
   </div>`;
   const inp = $('#archivoVideo'); if (inp) inp.addEventListener('change', () => { if (inp.files[0]) elegirVideo(inp.files[0]); });
   const can = $('#cancelarSubida'); if (can) can.addEventListener('click', cancelarSubida);
   const re = $('#reintentarSubida'); if (re) re.addEventListener('click', () => subirVideo());
+  const vv = $('#verVideo'); if (vv) vv.addEventListener('click', verVideo);
   if (s) pintaAvance();
 }
 function pintaAvance() {
@@ -569,8 +679,10 @@ function tipoVideo(f) { const t = String(f.type || '').toLowerCase(); if (t === 
 function elegirVideo(f) {
   const e = E(), mime = tipoVideo(f);
   if (!mime) return toast('El video tiene que ser MP4 o MOV.');
-  if (f.size < MB || f.size > 6 * 1024 * MB) return toast('El video tiene que pesar entre 1 MB y 6 GB.');
-  if (e.local && e.local.url) URL.revokeObjectURL(e.local.url);
+  if (f.size > TOPE_VIDEO_GB * 1e9) return toast(ERRORES.peso, 8000);   // GB de 1e9 bytes, igual que el backend (SUBIDA.video.max)
+  if (f.size < MB) return toast('El video tiene que pesar más de 1 MB.');
+  cerrarRemoto();
+  if (e.local && e.local.url) URL.revokeObjectURL(e.local.url);   // el archivo anterior ya no se ve: se suelta
   e.local = { file: f, mime, url: URL.createObjectURL(f), dur: null };
   e.recorte = null;
   pintaMarco(); subirVideo();
@@ -593,7 +705,7 @@ function ponerArchivo(liga, archivo, mime, alAvanzar) {
     xhr.addEventListener('load', () => {
       let j = null; try { j = JSON.parse(xhr.responseText); } catch (_) {}
       const id = j && j.file && (j.file.id || j.file._id);
-      if (xhr.status >= 200 && xhr.status < 300 && /^[A-Za-z0-9_.~-]{4,200}$/.test(String(id || ''))) ok(j.file); else mal(new Error('Wix no aceptó el archivo (' + xhr.status + ').'));
+      if (xhr.status >= 200 && xhr.status < 300 && /^[A-Za-z0-9_.~-]{4,200}$/.test(String(id || ''))) ok(j.file); else mal(new Error(errorPut(xhr.status, xhr.responseText)));
     });
     xhr.addEventListener('error', () => mal(new Error('Se cortó la conexión.')));
     xhr.addEventListener('abort', () => mal(Object.assign(new Error('cancelada'), { cancelada: true })));
@@ -616,9 +728,10 @@ async function subirVideo() {
     const file = await p.promesa;
     if (E() !== e || e.subida !== s) return;
     const id = String(file.id || file._id), privado = file.private === true ? true : null;
-    e.subida = null; e.cambios = true; e.rev++;
+    // El video sin guardar va aparte de la ficha (e.cambios): el guardado automático guarda el video, no la ficha a medio editar.
+    e.subida = null;
     if (e.estado === 'borrador') {
-      e.v.fileId = id; e.archivo = { estado: 'PENDING', privado };
+      e.v.fileId = id; e.archivo = { estado: 'PENDING', privado }; e.videoSinGuardar = true;
       toast('Video subido. Wix lo está procesando.');
       // Para no perder el video si se cierra la pestaña: una rutina en borrador se guarda sola al terminar de subir.
       guardar('auto');
@@ -660,7 +773,12 @@ async function revisarArchivo(esperar = false) {
     return sig();
   }
   if (e.v.fileId !== id) return;
-  if (estado) { const antes = e.archivo && e.archivo.estado; e.archivo = { estado, privado: b.ok ? b.privado : null }; if (antes !== estado) { if (estado === 'READY') toast('Wix terminó de procesar el video.'); pintaVideo(); pintaPublicar(); } }
+  if (estado) {
+    const antes = e.archivo && e.archivo.estado;
+    e.archivo = { estado, privado: b.ok ? b.privado : null, segundos: b.ok && b.segundos > 0 ? b.segundos : 0, relleno: !!(b.ok && b.relleno) };
+    if (antes !== estado && estado === 'READY' && antes) toast('Wix terminó de procesar el video.');
+    pintaVideo(); pintaPublicar(); ayudaMinutos();
+  }
   sig();
 }
 
@@ -770,7 +888,7 @@ async function subirPortada() {
 // ---- 3.3 bloques (a mano)
 function pintaBloques() {
   const e = E(), ul = $('#bloques'); if (!ul) return;
-  const hayVideo = !!(e.local && e.local.dur);
+  const hayVideo = !!durVideo();
   ul.innerHTML = e.bloques.map((b, i) => `<li class="bloque" data-i="${i}">
     <input class="t" aria-label="Tiempo del bloque ${i + 1}" value="${esc(b.t)}" inputmode="decimal" placeholder="m:ss" ${i === 0 ? 'disabled' : ''}>
     <input class="nombre" aria-label="Nombre del bloque ${i + 1}" value="${esc(b.nombre)}" maxlength="${TOPES.bloque}" placeholder="Core, Glúteo, Estiramiento…">
@@ -781,15 +899,17 @@ function pintaBloques() {
     $('.t', li).addEventListener('input', ev => { b().t = ev.target.value; validarBloquesUI(); marcarCambio(); });
     $('.t', li).addEventListener('change', () => ordenarBloques());
     $('.nombre', li).addEventListener('input', ev => { b().nombre = ev.target.value; validarBloquesUI(); marcarCambio(); });
-    const mk = $('[data-marcar]', li); if (mk) mk.addEventListener('click', () => { const pv = $('#prev'); if (!pv) return; b().t = mmss(pv.currentTime); ordenarBloques(); marcarCambio(); });
+    $('.t', li).addEventListener('focus', () => { if (i > 0) { E().activo = b(); pintaMarcar(); } });
+    $('.nombre', li).addEventListener('focus', () => { E().activo = null; pintaMarcar(); });
+    const mk = $('[data-marcar]', li); if (mk) mk.addEventListener('click', () => { const pv = $('#prev'); if (!pv) return; b().t = mmss(Math.round(pv.currentTime || 0)); ordenarBloques(); marcarCambio(); });
     const ir = $('[data-ir]', li); if (ir) ir.addEventListener('click', () => { const pv = $('#prev'), t = leerT(b().t); if (pv && t != null) { pv.currentTime = t; pv.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
-    const q = $('[data-quitar]', li); if (q) q.addEventListener('click', () => { E().bloques.splice(i, 1); pintaBloques(); marcarCambio(); });
+    const q = $('[data-quitar]', li); if (q) q.addEventListener('click', () => { const x = E(); if (x.activo === b()) x.activo = null; x.bloques.splice(i, 1); pintaBloques(); marcarCambio(); });
   });
   validarBloquesUI();
 }
 function agregarBloque(b) {
   const e = E(), pv = $('#prev'), ult = e.bloques.reduce((m, x) => Math.max(m, leerT(x.t) ?? 0), 0);
-  const t = b ? b.t : mmss(pv && e.local && e.local.dur && pv.currentTime > ult ? pv.currentTime : ult + 60);
+  const t = b ? b.t : mmss(pv && durVideo() && pv.currentTime > ult ? Math.round(pv.currentTime) : ult + 60);
   if (e.bloques.length >= TOPES.bloques) return toast(`El máximo es ${TOPES.bloques} bloques.`);
   e.bloques.push({ t, nombre: b ? b.nombre : '' });
   ordenarBloques(); marcarCambio();
@@ -802,7 +922,7 @@ function ordenarBloques() {
 }
 /** Las mismas reglas que el servidor: m:ss, primero en 0:00, crecientes, nombre de 1 a 40 y dentro de la duración. */
 function revisarBloques() {
-  const e = E(), min = +e.v.minutos || 0, dur = e.local && e.local.dur;
+  const e = E(), min = +e.v.minutos || 0, dur = durVideo() || (e.archivo && e.archivo.segundos) || 0;
   const tope = dur ? Math.ceil(dur) : min ? min * 60 + 60 : null, errs = [];
   let previo = -1, buenos = 0;
   e.bloques.forEach((b, i) => {
@@ -826,6 +946,7 @@ function validarBloquesUI() {
   const e = E(), ult = e.bloques[e.bloques.length - 1], d = $('#despedida');
   if (d) d.hidden = e.bloques.length < 2 || /despedida|cierre/i.test(String(ult && ult.nombre || ''));
   $('#errBloques').hidden = true;
+  pintaMarcar();
   return r;
 }
 /** Los bloques como los guarda el CMS («m:ss Nombre» por renglón). `soloBuenos`: el borrador automático manda solo los que ya
@@ -844,6 +965,7 @@ function faltaLocal() {
   else if (e.archivo.estado === 'FAILED') f.push(FALTA['video-fallo']);
   else if (e.archivo.estado === 'NO_EXISTE') f.push(FALTA['video-no-existe']);
   else if (e.archivo.privado === false) f.push(FALTA['video-publico']);
+  else if (e.archivo.relleno) f.push(FALTA['video-relleno']);
   if (!v.poster) f.push(FALTA.portada);
   if (!limpio(v.titulo)) f.push(FALTA.titulo);
   if (!(+v.minutos >= 1)) f.push(FALTA.minutos);
@@ -875,19 +997,36 @@ function pintaPublicar() {
   });
   const dp = $('#despublicar'); if (dp) dp.addEventListener('click', () => { if (confirm('Las clientas dejarán de verla. ¿Quitarla de la biblioteca?')) guardar('despublicar'); });
 }
-/** modo: guardar (deja la publicación como está) · publicar · programar · despublicar · auto (borrador al terminar la subida). */
+/** 409 no-listo → un texto. Los códigos (FALTA) van en «Falta: …»; lo que manda el servidor como frase (p. ej. «El video dura
+ *  M:SS y la ficha dice N min: ¿subiste el video correcto?») va tal cual. */
+function textoNoListo(falta, publicando) {
+  const cod = falta.filter(x => FALTA[x]), frases = falta.filter(x => !FALTA[x]).map(x => limpio(x)).filter(Boolean);
+  const partes = cod.length ? [(publicando ? 'Wix todavía no la deja publicar. Falta: ' : 'No se guardó. Falta: ') + cod.map(x => FALTA[x]).join(', ') + '.']
+    : [publicando ? 'No se publicó.' : 'No se guardó.'];
+  return partes.concat(frases).join(' ');
+}
+/** modo: guardar (deja la publicación como está) · publicar · programar · despublicar · auto (al terminar la subida o al quedar
+ *  listo el video nuevo). */
 async function guardar(modo, fecha) {
   const e = E(); if (!e) return;
   // Un guardado automático que llega mientras otro va en camino NO se pierde: corre al terminar ese (revisión 13-dic).
   if (e.guardando) { if (modo === 'auto') e.autoPendiente = true; else toast('Guardando…'); return; }
   const v = e.v, rev = e.rev;
-  // El automático de una rutina en borrador la deja en borrador; el de una publicada (cambio de video) no toca la publicación.
-  const pub = modo === 'publicar' || modo === 'programar' ? true : modo === 'despublicar' ? false : modo === 'auto' && e.estado === 'borrador' ? false : v.publicado;
   const nuevoListo = e.nuevo && e.nuevo.estado === 'READY' && e.nuevo.privado !== false ? e.nuevo : null;
+  const fileId = (nuevoListo ? nuevoListo.fileId : v.fileId) || null;
+  // Automático de una rutina que YA existe (video nuevo subido o listo en Wix): solo {num, fileId}. El servidor conserva lo demás
+  // y la ficha a medio editar se queda en la página, con su «sin guardar» (antes mandaba la ficha entera y quitaba bloques).
+  // Ojo: el servidor vuelve a validar la ficha guardada en el CMS. Si alguien la editó a mano y ya no pasa (p. ej. un bloque
+  // después de los minutos), el automático da 400 y queda «No se guardó solo: …»: se arregla la ficha y se guarda a mano.
+  const soloVideo = modo === 'auto' && e.num != null;
+  // El automático de una rutina nueva la deja en borrador.
+  const pub = modo === 'publicar' || modo === 'programar' ? true : modo === 'despublicar' ? false : modo === 'auto' ? false : v.publicado;
   const desde = modo === 'publicar' ? '' : modo === 'programar' ? fecha : v.publicarDesde;
-  const video = { num: e.num == null ? '' : e.num, titulo: limpio(v.titulo), minutos: v.minutos === '' ? null : +v.minutos, enfoque: limpio(v.enfoque), nivel: v.nivel,
+  // Rutina nueva: el automático manda la ficha con los bloques que ya pasan; si quitó alguno, la ficha sigue «sin guardar».
+  const completo = modo !== 'auto' || textoBloques(true) === textoBloques(false);
+  const video = soloVideo ? { num: e.num, fileId } : { num: e.num == null ? '' : e.num, titulo: limpio(v.titulo), minutos: v.minutos === '' ? null : +v.minutos, enfoque: limpio(v.enfoque), nivel: v.nivel,
     descripcion: limpio(v.descripcion), intensidad: v.intensidad || null, grupos: [...v.grupos], tipo: v.tipo || null, equipo: limpio(v.equipo), coach: limpio(v.coach),
-    disciplina: limpio(v.disciplina), bloques: textoBloques(modo === 'auto'), fileId: (nuevoListo ? nuevoListo.fileId : v.fileId) || null, poster: v.poster || null, publicado: pub, publicarDesde: desde || null,
+    disciplina: limpio(v.disciplina), bloques: textoBloques(modo === 'auto'), fileId, poster: v.poster || null, publicado: pub, publicarDesde: desde || null,
     orden: v.orden === '' ? null : v.orden };
   e.guardando = true; e.error = null;
   const btns = $app.querySelectorAll('#publicar .btn'); btns.forEach(b => { b.disabled = true; });
@@ -896,11 +1035,16 @@ async function guardar(modo, fecha) {
   if (b.sesion || E() !== e) return;
   const otraVez = () => { if (e.autoPendiente && E() === e) { e.autoPendiente = false; guardar('auto'); } };
   if (b.ok) {
-    e.num = b.num; e.estado = b.estado; v.publicado = pub; v.publicarDesde = desde || ''; if (v.orden === '' && b.video) v.orden = b.video.orden;
-    if (nuevoListo && e.nuevo === nuevoListo) { v.fileId = nuevoListo.fileId; e.archivo = { estado: 'READY', privado: nuevoListo.privado }; e.nuevo = null; pintaVideo(); }
-    // Solo queda «sin cambios» si nada cambió mientras iba el guardado (lo que se tecleó o el video que terminó de subir).
-    if (e.rev === rev) e.cambios = false;
-    toast(modo === 'auto' ? `Guardada como borrador (Rutina ${b.num}).` : modo === 'publicar' ? 'Publicada. Las clientas la ven en un minuto.'
+    e.num = b.num; e.estado = b.estado;
+    if (!soloVideo) { v.publicado = pub; v.publicarDesde = desde || ''; if (v.orden === '' && b.video) v.orden = b.video.orden; }
+    if (nuevoListo && e.nuevo === nuevoListo) { v.fileId = nuevoListo.fileId; e.archivo = { estado: 'READY', privado: nuevoListo.privado }; e.nuevo = null; cerrarRemoto(); pintaVideo(); }
+    if (fileId === (v.fileId || null)) e.videoSinGuardar = false;
+    // Solo queda «sin cambios» si nada se tecleó mientras iba el guardado. El automático de una que ya existe no guardó la ficha.
+    if (!soloVideo && completo && e.rev === rev) e.cambios = false;
+    // El automático de una publicada o programada cambia solo el video: sigue como estaba (revisión 14-dic: decía «borrador»).
+    toast(modo === 'auto' ? (b.estado === 'publicado' ? 'Video cambiado. Las clientas ven el nuevo en un minuto.'
+      : b.estado === 'programado' ? `Video cambiado. Sigue programada para el ${diaTxt(String((b.video && b.video.publicarDesde) || '').slice(0, 10))}.`
+      : `Guardada como borrador (Rutina ${b.num}).`) : modo === 'publicar' ? 'Publicada. Las clientas la ven en un minuto.'
       : modo === 'programar' ? `Programada para el ${diaTxt(fecha)}.` : modo === 'despublicar' ? 'Quitada de la biblioteca.' : 'Guardado.');
     pintaCabecera(); pintaPublicar(); pintaReto();
     cargarLista({ pintar: false });
@@ -908,8 +1052,9 @@ async function guardar(modo, fecha) {
   }
   if (b.error === 'campo') { e.error = (modo === 'auto' ? 'No se guardó solo: ' : '') + (b.msj || 'Revisa la ficha.'); pintaPublicar(); if (modo !== 'auto') ponerError(b.campo, b.msj || 'Revisa la ficha.'); return otraVez(); }
   if (b.error === 'no-listo') {
-    const falta = b.falta || [], deVideo = falta.some(x => /^video/.test(x));
-    e.error = (modo === 'publicar' || modo === 'programar' ? 'Wix todavía no la deja publicar. Falta: ' : 'No se guardó. Falta: ') + falta.map(x => FALTA[x] || x).join(', ') + '.';
+    const falta = b.falta || [], deVideo = falta.some(x => /^video/.test(x) && x !== 'video-relleno');   // relleno: esperar no lo arregla
+    e.error = textoNoListo(falta, modo === 'publicar' || modo === 'programar');
+    if (modo === 'auto') toast(e.error, 9000);
     if (nuevoListo && deVideo && e.nuevo === nuevoListo) {          // el video nuevo todavía no pasa: se sigue esperando
       nuevoListo.estado = falta.includes('video-no-existe') ? 'NO_EXISTE' : falta.includes('video-fallo') ? 'FAILED' : 'PENDING';
       pintaVideo(); revisarArchivo(true);
