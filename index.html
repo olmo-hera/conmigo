@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zdv4aVKnduWqVo0ie7GgECnz1pdKhaT7VcPY2ATq80M=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z9b3pMjPy83cGTPcYDXXLCOouU3hhtHzrwjXDyehoro=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1066,6 +1066,7 @@ async function ver(num, desde = 0) {
     video.addEventListener('timeupdate', () => {
       const t = video.currentTime;
       if (!video.paused && ultT != null && t > ultT && t - ultT < 2) visto += t - ultT;
+      quizaHecha(num, video);
       ultT = t;
       if (Math.abs(t - ultPos) >= 5) { ultPos = t; guardarPos(num, t, video.duration || 0); }
       const i = bloqueEn(v, t);
@@ -1160,17 +1161,36 @@ function sesionMedia(v, video) {
     navigator.mediaSession.setActionHandler('seekforward', () => { video.currentTime = Math.min(video.duration || 1e9, video.currentTime + 10); });
   } catch (_) {}
 }
-async function hecha(num) {
+/** Olmo 13-dic: al ver el 80 % de la clase se marca hecha sola (reto y «Hecha hoy»), sin apretar «Ya la hice». Cuenta solo
+ *  lo visto con el video corriendo (adelantar la barra no suma) y lo acumulado hoy aunque haya recargado. Un intento por
+ *  video por día a la vez; si falla la red, reintenta en silencio al minuto (no avisa error en cada timeupdate). */
+const FRACCION_HECHA = 0.8, intentoHecha = new Set();
+function quizaHecha(num, video, alFinal = false) {
+  const v = videoDe(num), d = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : ((v && v.minutos) || 0) * 60;
+  const llave = num + '|' + S.hoy;
+  // Al terminar el video corriéndolo (no adelantando) basta con el umbral de la racha: así cuenta la clase que retomó
+  // con «Seguir en…» otro día o a la que se brincó el calentamiento (revisión 13-dic).
+  const basta = alFinal ? Math.min(d * FRACCION_HECHA, (v && v.umbral) || Infinity) : d * FRACCION_HECHA;
+  if (!d || !S.hoy || hechaHoy(num) || intentoHecha.has(llave) || visto < basta) return;
+  intentoHecha.add(llave);
+  hecha(num, true).then(ok => {
+    if (!ok) { setTimeout(() => intentoHecha.delete(llave), 60e3); return; }   // red mala: reintenta en silencio en 1 min
+    const h2 = $('hecha2'); if (h2) { h2.disabled = true; h2.className = 'btn hecho'; h2.innerHTML = `${ICON.palomita}Marcada como hecha`; }
+    toast('Clase marcada como hecha');
+  });
+}
+async function hecha(num, auto = false) {
   const bt = $('hecha'); if (bt) bt.disabled = true;
   await reportar();
   const b = await api('conmigoHecha', { pase: S.pase, num });
-  if (!b.ok) { if (sinPase(b)) return false; if (bt) bt.disabled = false; toast(msj(b)); return false; }
+  // Automática (revisión 13-dic): si falla, en silencio y sin sacarla al login a media clase; lo resuelve su siguiente toque.
+  if (!b.ok) { if (bt) bt.disabled = false; if (auto) return false; if (sinPase(b)) return false; toast(msj(b)); return false; }
   S.hechas.push({ num, ymd: b.ymd }); if (b.reto) S.reto = b.reto;
   if (bt) { bt.className = 'btn hecho'; bt.innerHTML = `${ICON.palomita}Marcada como hecha`; }
   return true;
 }
 function terminar(num, video) {
-  soltarPantalla(); guardarPos(num, 0, 0); reportar(); casiCompleta(false);
+  soltarPantalla(); guardarPos(num, 0, 0); reportar(); casiCompleta(false); quizaHecha(num, video, true);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const v = videoDe(num);
   if (visto >= ((v && v.umbral) || 0) || hechaHoy(num)) marcarVista(num);   // adelantar la barra hasta el final no cuenta
