@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bCseFAtP5SttuMnfXusc85/O27JmlAScqzVlAMsodPA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data: blob:; connect-src https://www.herazenter.com 'self' https://upload.wixmp.com; media-src blob: https://repackager.wixmp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="icon" type="image/png" sizes="32x32" href="https://static.wixstatic.com/media/9d6afa_e930e021d3564d24bc04bdc3e4c172f3~mv2.png/v1/fill/w_32,h_32/favicon.png">
+<title>Subir videos · Hera Conmigo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@500;600&family=Questrial&display=swap" rel="stylesheet">
+<style>
+/* «Calma activa» clara (skill hera-calma-activa, docs/CALMA_ACTIVA.md): marfil, tarjetas blancas de 18 px, una protagonista lino
+   por pantalla, títulos en serif con la frase clave en cursiva, cifras en Jost, el rótulo con punto terracota y la terracota
+   solo en 2 piezas grandes por pantalla (aquí: el botón acento y la barra de subida). Nada de emojis. */
+:root{
+  --marfil:#F6F1EA; --lino:#EFE6DA; --crema:#E4D6C6; --blanco:#FFFFFF; --protagonista:#EFE6DA;
+  --carbon:#424949; --tinta:#2F3434; --noche:#2A2E2E; --pizarra:#788991; --gris:#5E6E75;
+  --salvia:#8D957E; --salvia-texto:#5F6754; --terracota:#9A4215;
+  --linea:rgba(66,73,73,.16); --linea-fuerte:rgba(66,73,73,.32); --linea-control:rgba(66,73,73,.6);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif; --sans:Questrial,'Helvetica Neue',Helvetica,Arial,sans-serif; --num:Jost,Questrial,'Helvetica Neue',Arial,sans-serif;
+  --radio:18px; --radio-chico:12px; --radio-mini:8px;
+  --sombra:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07);
+  --sombra-prota:0 1px 2px rgba(66,73,73,.06),0 10px 28px rgba(66,73,73,.10);
+  --margen:20px; --separacion:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--marfil);color:var(--tinta);font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;color:var(--tinta)}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:900px;margin:0 auto;padding:6px var(--margen) 80px;display:flex;flex-direction:column;gap:var(--separacion)}
+p,.texto{font-size:15px;line-height:1.55;color:var(--gris)}
+.cursiva{font-family:var(--serif);font-style:italic;font-weight:400}
+.rotulo{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--carbon);line-height:1.2;font-weight:400}
+h1.titulo{font-family:var(--serif);font-weight:400;color:var(--carbon);font-size:34px;line-height:1.05;letter-spacing:-.01em}
+.num{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums lining-nums}
+/* marca */
+.marca{display:flex;align-items:center;gap:12px;color:var(--carbon);padding:18px var(--margen) 12px;max-width:900px;margin:0 auto}
+.marca svg.iso{height:44px;width:auto;fill:currentColor}
+.marca em{font:italic 25px var(--serif);padding-left:14px;border-left:1px solid var(--linea-fuerte);line-height:1}
+.marca .salir{margin-left:auto;font-size:14px;color:var(--gris);min-height:44px;padding:0 4px}
+/* rótulo con punto */
+.kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--terracota);flex:none}
+/* protagonista (lino; todo el texto en carbón) */
+.protagonista{position:relative;overflow:hidden;border-radius:var(--radio);background:var(--protagonista);color:var(--carbon);display:flex;flex-direction:column;gap:8px;padding:22px 20px;box-shadow:var(--sombra-prota)}
+.protagonista>.sin{position:absolute;right:-6%;bottom:-18%;width:46%;max-width:260px;pointer-events:none}
+.protagonista>.sin svg{width:100%;height:auto;fill:rgba(66,73,73,.07)}
+.protagonista>*:not(.sin){position:relative;z-index:1}
+.protagonista .kicker,.protagonista p{color:var(--carbon)}
+.protagonista h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;color:var(--carbon);max-width:20ch}
+.protagonista .meta{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;font-size:14px;color:var(--carbon)}
+.protagonista .meta b{font-family:var(--num);font-weight:600;font-size:20px;letter-spacing:-.02em;margin-right:4px}
+.protagonista .quien{position:relative;font-size:13px;color:var(--gris);margin:2px 0 0;overflow-wrap:anywhere}
+.texto.chico{font-size:13px;text-align:center}
+.protagonista .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.protagonista .acciones .btn{width:auto}
+/* tarjetas */
+.tarjeta{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.paso{display:flex;align-items:baseline;gap:12px}
+.paso .n{font-family:var(--num);font-weight:600;font-size:15px;color:var(--carbon);width:28px;height:28px;border-radius:50%;border:1px solid var(--linea-fuerte);display:grid;place-items:center;flex:none;transform:translateY(-3px)}
+.paso .sub{margin-left:auto;font-size:13px;color:var(--gris)}
+.div{height:1px;background:var(--lino)}
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 20px;border-radius:var(--radio-chico);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;transition:opacity .2s,transform .14s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--carbon);color:var(--marfil)}
+.btn.acento{background:var(--terracota);color:var(--marfil)}
+.btn.sec{border:1px solid var(--linea-fuerte);color:var(--carbon);background:var(--blanco)}
+.btn.chico{min-height:44px;padding:0 14px;font-size:11.5px;letter-spacing:.14em;width:auto}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.botones{display:flex;flex-wrap:wrap;gap:10px}
+.botones .btn{width:auto;flex:1 1 180px}
+.enlace{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--carbon);min-height:44px;align-self:flex-start}
+/* campos */
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo>label,.campo>.etq{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.campo input,.campo textarea,.campo select{width:100%;min-height:50px;padding:0 14px;font-size:16px;background:var(--marfil);border:1px solid var(--linea-control);border-radius:var(--radio-chico);outline:0}
+.campo textarea{padding:12px 14px;min-height:120px;line-height:1.5;resize:vertical}
+.campo input:focus,.campo textarea:focus,.campo select:focus{background:var(--blanco);border-color:var(--carbon)}
+.campo .ayuda{font-size:12.5px;color:var(--gris);line-height:1.4}
+.campo .cuenta{font-family:var(--num);font-size:12px;color:var(--gris);align-self:flex-end;margin-top:-2px}
+.campo.mal input,.campo.mal textarea{border-color:var(--terracota);background:var(--blanco)}
+.error{font-size:13.5px;line-height:1.45;color:var(--terracota)}
+.rejilla{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:640px){.rejilla.dos{grid-template-columns:1fr 1fr}}
+/* chips */
+.opciones{display:flex;flex-wrap:wrap;gap:8px}
+.opc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--linea-fuerte);border-radius:var(--radio-chico);padding:0 16px;font-size:15px;color:var(--carbon);min-height:44px;background:var(--blanco)}
+.opc[aria-pressed="true"]{background:var(--carbon);border-color:var(--carbon);color:var(--marfil)}
+/* intensidad: fueguitos (silueta por máscara, como Conmigo) */
+.int{display:inline-flex;align-items:center;gap:1px;height:14px;vertical-align:-2px}
+.int i,.fuegos i{width:11px;height:14px;background:var(--linea-fuerte);-webkit-mask:var(--fuego) center/contain no-repeat;mask:var(--fuego) center/contain no-repeat;--fuego:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3.6 1.3 16.4 20.8'%3E%3Cpath d='M19.48 12.35c-1.57-4.08-7.16-4.3-5.81-10.23.1-.44-.37-.78-.75-.55C9.29 3.71 6.68 8 8.87 13.62c.18.46-.36.89-.75.59-1.81-1.37-2-3.34-1.84-4.75.06-.52-.62-.77-.91-.34C4.69 10.16 4 11.84 4 14.37c.38 5.6 5.11 7.32 6.81 7.54 2.43.31 5.060-.14 6.95-1.87 2.08-1.93 2.84-5.01 1.72-7.69z'/%3E%3C/svg%3E")}
+.int i.on,.fuegos i.on{background:var(--terracota)}
+.fuegos{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fuegos button:not(.quitar){width:48px;height:48px;border-radius:var(--radio-chico);border:1px solid var(--linea-fuerte);display:grid;place-items:center;background:var(--blanco)}
+.fuegos button i{width:20px;height:26px}
+.fuegos .nivel{font-size:15px;color:var(--carbon);margin-left:6px;min-width:4em}
+.fuegos .quitar{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);min-height:44px;padding:0 6px;width:auto;border:0;background:none;display:inline-flex;align-items:center}
+/* lista de rutinas */
+.grilla{display:grid;grid-template-columns:1fr;gap:var(--separacion)}
+@media (min-width:600px){.grilla{grid-template-columns:1fr 1fr}}
+.rutina{padding:0;overflow:hidden;gap:0}
+.rutina .cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.rutina .nombre{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.12;color:var(--carbon)}
+.rutina .pie{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.rutina .dias{font-size:13px;color:var(--gris);line-height:1.4}
+.estado{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--carbon);border:1px solid var(--linea-fuerte);border-radius:var(--radio-mini);padding:6px 9px}
+.estado.pub{border-color:var(--salvia-texto);color:var(--salvia-texto)}
+.estado.prog{border-style:dashed}
+.estado.mal{border-color:var(--terracota);color:var(--terracota)}
+/* cuadro 16:9 (portada como la tarjeta del catálogo) */
+.cuadro{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--lino)}
+.cuadro img{width:100%;height:100%;object-fit:cover;display:block}
+.cuadro .sin{position:absolute;inset:0;display:grid;place-items:center}
+.cuadro .sin svg{width:30%;max-width:120px;height:auto;fill:var(--crema)}
+.cuadro .min{position:absolute;left:10px;top:10px;color:var(--carbon);background:var(--marfil);font-family:var(--num);font-weight:600;font-size:12px;letter-spacing:.06em;padding:5px 8px;border-radius:var(--radio-mini);text-transform:uppercase}
+/* «Así se verá» (la tarjeta del catálogo de Conmigo) */
+.asi{display:flex;flex-direction:column;gap:12px;max-width:380px}
+.asi .cuadro{border-radius:var(--radio-chico)}
+.asi .nombre{font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.12;color:var(--carbon)}
+.ficha{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:13px;letter-spacing:.02em;color:var(--gris)}
+.ficha>span:not(.int)+span::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--linea-fuerte);margin-right:12px;vertical-align:middle}
+/* video y subida */
+.marco{position:relative;background:#000;border-radius:var(--radio);overflow:hidden;aspect-ratio:16/9;box-shadow:var(--sombra-prota)}
+.marco video{width:100%;height:100%;display:block;background:#000}
+.archivo{display:flex;flex-direction:column;gap:10px}
+.elegir{position:relative;overflow:hidden}
+.elegir input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.avance{display:flex;flex-direction:column;gap:8px}
+.avance .barra{height:4px;border-radius:2px;background:rgba(66,73,73,.14);overflow:hidden}
+.avance .barra i{display:block;height:100%;width:0;background:var(--terracota);transition:width .3s}
+.avance .datos{display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-weight:500;font-size:13px;color:var(--gris);font-variant-numeric:tabular-nums}
+.ok{display:inline-flex;align-items:center;gap:8px;color:var(--salvia-texto);font-size:15px}
+.nota{font-size:14px;line-height:1.5;color:var(--carbon);border-left:2px solid var(--linea-fuerte);padding:2px 0 2px 12px}
+.nota.alerta{border-left-color:var(--terracota)}
+/* portada: recorte */
+.recorte{display:flex;flex-direction:column;gap:12px}
+.vivo{width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--radio-chico);background:#000;display:block}
+.recorte canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--radio-chico);background:var(--lino);touch-action:none;cursor:grab;display:block}
+.recorte canvas:active{cursor:grabbing}
+.deslizador{display:grid;grid-template-columns:7.5em 1fr 3.6em;align-items:center;gap:10px;font-size:13px;color:var(--gris)}
+.deslizador output{font-family:var(--num);font-weight:500;color:var(--carbon);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--carbon);height:32px}
+/* bloques */
+.bloques{list-style:none;display:flex;flex-direction:column}
+.bloque{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--lino)}
+.bloque:last-child{border-bottom:0}
+.bloque input{min-height:46px;padding:0 10px;font-size:16px;background:var(--marfil);border:1px solid var(--linea-control);border-radius:var(--radio-chico);outline:0;width:100%}
+.bloque input.t{font-family:var(--num);font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.bloque input:focus{background:var(--blanco);border-color:var(--carbon)}
+.bloque input[disabled]{opacity:.7;background:var(--lino);border-color:transparent}
+.bloque .mini{display:flex;gap:6px;grid-column:1/-1;justify-content:flex-end}
+.bloque .mini:empty{display:none}
+@media (min-width:600px){.bloque{grid-template-columns:78px 1fr auto}.bloque .mini{grid-column:auto}}
+.bloque .mini button{min-width:44px;min-height:46px;border-radius:var(--radio-chico);border:1px solid var(--linea-fuerte);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--carbon);padding:0 8px;background:var(--blanco)}
+.bloque .err{grid-column:1/-1;font-size:13px;color:var(--terracota)}
+.bloque.mal input{border-color:var(--terracota)}
+/* publicar */
+.falta{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--carbon)}
+.falta li{display:flex;gap:10px;align-items:baseline}
+.falta li::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid var(--carbon);flex:none;transform:translateY(-1px)}
+.programar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+/* aviso flotante */
+.capa{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(42,46,46,.45);overflow:auto}
+.capa .tarjeta{width:100%;max-width:440px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--carbon);color:var(--marfil);border-radius:var(--radio-chico);padding:14px 20px;font-size:14px;z-index:40;max-width:calc(100% - 40px);text-align:center;box-shadow:var(--sombra-prota)}
+.vista{display:flex;flex-direction:column;gap:var(--separacion);animation:entra .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:640px){.acceso-par{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--separacion);align-items:stretch}.protagonista h1{font-size:40px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="isoH" viewBox="136 81 228 338"><path d="M250,416.5c-61.5,0-111.6-50.1-111.6-111.6V195.1c0-61.5,50.1-111.6,111.6-111.6s111.6,50.1,111.6,111.6v109.9C361.6,366.5,311.5,416.5,250,416.5M250,95.3c-1.6,0-3.3,0-4.9,0.1c-1.6,0.1-3.3,0.2-4.9,0.4c-1.6,0.2-3.2,0.4-4.9,0.6c-1.6,0.2-3.2,0.5-4.8,0.8c-1.6,0.3-3.2,0.7-4.8,1.1c-1.6,0.4-3.2,0.8-4.7,1.3s-3.1,1-4.7,1.5c-1.5,0.5-3.1,1.1-4.6,1.8c-1.5,0.6-3,1.3-4.5,2c-1.5,0.7-2.9,1.4-4.4,2.2c-1.4,0.8-2.9,1.6-4.3,2.4c-1.4,0.8-2.8,1.7-4.1,2.6c-1.4,0.9-2.7,1.8-4,2.8c-1.3,1-2.6,2-3.9,3c-1.3,1-2.5,2.1-3.7,3.2c-1.2,1.1-2.4,2.2-3.5,3.4c-1.2,1.2-2.3,2.3-3.4,3.5c-1.1,1.2-2.2,2.4-3.2,3.7c-1,1.3-2,2.5-3,3.9c-1,1.3-1.9,2.6-2.8,4c-0.9,1.4-1.8,2.7-2.6,4.1c-0.8,1.4-1.6,2.8-2.4,4.3c-0.8,1.4-1.5,2.9-2.2,4.4c-0.7,1.5-1.4,3-2,4.5c-0.6,1.5-1.2,3-1.8,4.6c-0.6,1.5-1.1,3.1-1.5,4.6c-0.5,1.6-0.9,3.1-1.3,4.7c-0.4,1.6-0.8,3.2-1.1,4.8c-0.3,1.6-0.6,3.2-0.8,4.8c-0.2,1.6-0.4,3.2-0.6,4.9c-0.2,1.6-0.3,3.2-0.4,4.9c-0.1,1.6-0.1,3.3-0.1,4.9v109.9c0,1.6,0,3.3,0.1,4.9c0.1,1.6,0.2,3.3,0.4,4.9s0.4,3.2,0.6,4.9c0.2,1.6,0.5,3.2,0.8,4.8c0.3,1.6,0.7,3.2,1.1,4.8c0.4,1.6,0.8,3.2,1.3,4.7c0.5,1.6,1,3.1,1.5,4.7c0.6,1.5,1.1,3.1,1.8,4.6c0.6,1.5,1.3,3,2,4.5c0.7,1.5,1.4,2.9,2.2,4.4c0.8,1.4,1.6,2.9,2.4,4.3s1.7,2.8,2.6,4.1c0.9,1.4,1.8,2.7,2.8,4c1,1.3,2,2.6,3,3.9c1,1.3,2.1,2.5,3.2,3.7c1.1,1.2,2.2,2.4,3.4,3.5c1.2,1.2,2.3,2.3,3.5,3.4c1.2,1.1,2.4,2.2,3.7,3.2c1.3,1,2.5,2,3.9,3c1.3,1,2.6,1.9,4,2.8c1.4,0.9,2.7,1.8,4.1,2.6c1.4,0.8,2.8,1.6,4.3,2.4c1.4,0.8,2.9,1.5,4.4,2.2c1.5,0.7,3,1.4,4.5,2s3,1.2,4.6,1.8c1.5,0.6,3.1,1.1,4.7,1.5s3.1,0.9,4.7,1.3c1.6,0.4,3.2,0.8,4.8,1.1c1.6,0.3,3.2,0.6,4.8,0.8c1.6,0.2,3.2,0.4,4.9,0.6c1.6,0.2,3.3,0.3,4.9,0.4c1.6,0.1,3.3,0.1,4.9,0.1c1.6,0,3.3,0,4.9-0.1c1.6-0.1,3.3-0.2,4.9-0.4c1.6-0.2,3.2-0.4,4.9-0.6c1.6-0.2,3.2-0.5,4.8-0.8c1.6-0.3,3.2-0.7,4.8-1.1c1.6-0.4,3.2-0.8,4.7-1.3c1.6-0.5,3.1-1,4.7-1.5c1.5-0.5,3.1-1.1,4.6-1.8c1.5-0.6,3-1.3,4.5-2c1.5-0.7,2.9-1.4,4.4-2.2c1.4-0.8,2.9-1.6,4.3-2.4c1.4-0.8,2.8-1.7,4.1-2.6c1.4-0.9,2.7-1.8,4-2.8c1.3-1,2.6-2,3.9-3c1.3-1,2.5-2.1,3.7-3.2c1.2-1.1,2.4-2.2,3.5-3.4c1.2-1.2,2.3-2.3,3.4-3.5c1.1-1.2,2.2-2.4,3.2-3.7s2-2.5,3-3.9c1-1.3,1.9-2.6,2.8-4c0.9-1.4,1.8-2.7,2.6-4.1c0.8-1.4,1.6-2.8,2.4-4.3c0.8-1.4,1.5-2.9,2.2-4.4c0.7-1.5,1.4-3,2-4.5c0.6-1.5,1.2-3,1.8-4.6c0.6-1.5,1.1-3.1,1.5-4.7c0.5-1.6,0.9-3.1,1.3-4.7c0.4-1.6,0.8-3.2,1.1-4.8c0.3-1.6,0.6-3.2,0.8-4.8c0.2-1.6,0.4-3.2,0.6-4.9s0.3-3.3,0.4-4.9c0.1-1.6,0.1-3.3,0.1-4.9V195.1c0-1.6,0-3.3-0.1-4.9c-0.1-1.6-0.2-3.3-0.4-4.9c-0.2-1.6-0.4-3.2-0.6-4.9c-0.2-1.6-0.5-3.2-0.8-4.8c-0.3-1.6-0.7-3.2-1.1-4.8c-0.4-1.6-0.8-3.2-1.3-4.7c-0.5-1.6-1-3.1-1.5-4.6c-0.5-1.5-1.1-3.1-1.8-4.6c-0.6-1.5-1.3-3-2-4.5c-0.7-1.5-1.4-2.9-2.2-4.4c-0.8-1.4-1.6-2.9-2.4-4.3c-0.8-1.4-1.7-2.8-2.6-4.1c-0.9-1.4-1.8-2.7-2.8-4c-1-1.3-2-2.6-3-3.9c-1-1.3-2.1-2.5-3.2-3.7c-1.1-1.2-2.2-2.4-3.4-3.5s-2.3-2.3-3.5-3.4c-1.2-1.1-2.4-2.2-3.7-3.2c-1.3-1-2.5-2-3.9-3c-1.3-1-2.6-1.9-4-2.8c-1.4-0.9-2.7-1.8-4.1-2.6c-1.4-0.8-2.8-1.6-4.3-2.4c-1.4-0.8-2.9-1.5-4.4-2.2c-1.5-0.7-3-1.4-4.5-2c-1.5-0.6-3-1.2-4.6-1.8c-1.5-0.6-3.1-1.1-4.6-1.5s-3.1-0.9-4.7-1.3c-1.6-0.4-3.2-0.8-4.8-1.1c-1.6-0.3-3.2-0.6-4.8-0.8c-1.6-0.2-3.2-0.4-4.9-0.6c-1.6-0.2-3.2-0.3-4.9-0.4C253.3,95.3,251.6,95.3,250,95.3"/><path transform="translate(143.572355 245.81843)" d="M166.9,81.9h-29.6c1.8-1,3.3-2.4,4.5-4.4c1.2-2,2-4.1,2.6-6.5c0.6-2.4,1-4.8,1.2-7.1c0.2-2.4,0.4-4.6,0.4-6.5v-78.6c-1.3,5.7-3.1,10.4-5.6,14c-2.5,3.7-5.4,6.6-8.7,8.8c-3.3,2.2-6.9,4-10.8,5.3c-3.9,1.3-7.8,2.4-11.9,3.3c-4,0.9-8,1.8-11.9,2.9c-3.9,1-7.5,2.4-10.9,4.1c-3.4,1.7-6.4,4-9.1,6.9c-2.6,2.8-4.7,6.5-6.2,11.1c-1.5,4.6-2.2,10.3-2.2,17.1v5.1c0,2,0.1,4.2,0.3,6.5c0.2,2.4,0.6,4.8,1.2,7.1c0.6,2.4,1.5,4.5,2.6,6.5c1.2,1.9,2.7,3.4,4.5,4.4H47.9c1.8-1,3.3-2.4,4.5-4.4c1.2-2,2-4.1,2.6-6.5c0.6-2.4,1-4.8,1.2-7.1c0.2-2.4,0.4-4.6,0.4-6.5V-43.2c0-2-0.1-4.2-0.4-6.5c-0.2-2.4-0.7-4.8-1.2-7.1c-0.6-2.4-1.5-4.6-2.6-6.5c-1.2-2-2.7-3.4-4.5-4.4h29.5c-1.8,1-3.4,2.5-4.5,4.4c-1.2,1.9-2,4.1-2.6,6.5c-0.6,2.4-1,4.8-1.2,7.1c-0.2,2.4-0.3,4.6-0.3,6.5v80.3c1.2-5.1,3.1-9.2,5.5-12.4c2.5-3.2,5.4-5.8,8.7-7.6c3.3-1.9,6.9-3.4,10.8-4.6c3.8-1.2,7.8-2.2,11.8-3.1c4-0.9,8-1.9,11.9-3.1c3.9-1.2,7.6-2.7,11-4.7c3.4-2,6.5-4.6,9.1-7.9c2.7-3.3,4.7-7.5,6.2-12.7c1.5-5.2,2.2-11.5,2.2-19.1v-5.1c0-2-0.1-4.2-0.4-6.5c-0.2-2.4-0.7-4.8-1.2-7.1c-0.6-2.4-1.5-4.6-2.6-6.5c-1.2-2-2.7-3.4-4.5-4.4h29.6c-1.9,1-3.4,2.5-4.6,4.4c-1.2,1.9-2.1,4.1-2.7,6.5c-0.6,2.4-1,4.8-1.2,7.1c-0.2,2.4-0.4,4.6-0.4,6.5V57.4c0,2,0.1,4.2,0.4,6.5c0.2,2.4,0.6,4.8,1.2,7.1c0.6,2.4,1.5,4.5,2.7,6.5C163.5,79.5,165.1,81,166.9,81.9z"/><path fill-rule="evenodd" d="M250.2,359.8c3.6,0,6.5,2.9,6.5,6.5c0,3.6-2.9,6.5-6.5,6.5c-3.6,0-6.5-2.9-6.5-6.5C243.7,362.7,246.7,359.8,250.2,359.8z"/><path fill-rule="evenodd" d="M250.2,127.7c3.6,0,6.5,2.9,6.5,6.5c0,3.6-2.9,6.5-6.5,6.5c-3.6,0-6.5-2.9-6.5-6.5C243.7,130.6,246.7,127.7,250.2,127.7z"/></symbol><symbol id="loto" viewBox="111 167 277 166"><g><path d="M329.5,312c-21.1,11.5-44.9,15.8-68,12.2c9.4-3.9,18.3-9.1,26.5-15.5c11.5-9,21.2-20.2,28.6-33c3.6-6.3,6.7-12.9,9.1-19.7 c17.6-5.1,36-5.7,53.6-1.7C370.5,278.8,352.9,299.2,329.5,312z M277.3,284.9l0.2-0.5v0c3.7-11.4,5.6-23.4,5.6-35.5 c0-0.1,0-0.3,0-0.4c0-8-0.9-15.9-2.5-23.6c12.1-12.6,27-22.1,43.3-27.6c3.7,18.2,2.5,37.2-3.5,55.1c-2.3,6.9-5.4,13.7-9.1,20.1 c-12,20.7-29.9,36.6-51.4,45.6C267.4,308.2,273.3,296.9,277.3,284.9z M250,320.4c-0.1-0.2-0.3-0.3-0.4-0.5 c-0.1-0.2-0.3-0.3-0.4-0.5c-0.2-0.2-0.4-0.4-0.6-0.6c-0.1-0.1-0.2-0.3-0.4-0.4c-0.1-0.1-0.2-0.2-0.2-0.3c-0.1-0.1-0.1-0.1-0.2-0.2 c-0.2-0.3-0.4-0.5-0.6-0.8c-0.2-0.3-0.4-0.5-0.6-0.8c0,0,0,0,0,0c-0.3-0.4-0.6-0.7-0.8-1.1c-0.1-0.1-0.2-0.2-0.2-0.3 c-0.1-0.1-0.2-0.2-0.3-0.4c-0.2-0.3-0.4-0.6-0.7-0.9c-0.1-0.1-0.2-0.3-0.3-0.4s-0.2-0.3-0.3-0.4c-0.2-0.3-0.4-0.6-0.6-0.9 c-0.2-0.3-0.4-0.6-0.6-0.9c-0.1-0.2-0.2-0.3-0.3-0.5c-0.1-0.1-0.1-0.2-0.2-0.3c-0.1-0.2-0.3-0.4-0.4-0.6c-0.1-0.2-0.2-0.4-0.4-0.6 c-0.4-0.6-0.8-1.2-1.2-1.8c-0.2-0.3-0.3-0.5-0.5-0.8c-0.2-0.3-0.4-0.7-0.6-1c-0.1-0.2-0.2-0.4-0.4-0.6c-0.1-0.2-0.2-0.4-0.4-0.6 c-0.2-0.4-0.4-0.7-0.6-1.1c-0.2-0.3-0.4-0.7-0.6-1c0-0.1-0.1-0.1-0.1-0.2c-0.2-0.3-0.3-0.6-0.5-0.9c0-0.1-0.1-0.1-0.1-0.2 c0-0.1-0.1-0.1-0.1-0.2c-0.2-0.3-0.3-0.6-0.5-0.9c-0.2-0.4-0.5-0.9-0.7-1.3c-0.1-0.3-0.3-0.6-0.4-0.8c-0.1-0.3-0.3-0.6-0.4-0.8 c-0.1-0.3-0.3-0.6-0.4-0.8c-0.1-0.3-0.3-0.6-0.4-0.8c-0.1-0.2-0.2-0.4-0.3-0.6c-0.1-0.2-0.2-0.4-0.3-0.7c-0.1-0.1-0.1-0.2-0.2-0.4 c-0.1-0.3-0.3-0.6-0.4-0.9c0,0,0,0,0,0c0,0,0-0.1-0.1-0.1c-0.2-0.4-0.4-0.8-0.5-1.2c-0.1-0.2-0.2-0.5-0.3-0.7 c-0.2-0.5-0.4-0.9-0.6-1.4c-0.1-0.2-0.2-0.5-0.3-0.7c-0.1-0.2-0.2-0.5-0.3-0.7c-0.1-0.2-0.2-0.5-0.3-0.7c-0.1-0.2-0.2-0.5-0.3-0.7 c-0.1-0.2-0.2-0.5-0.2-0.7c0-0.1,0-0.1-0.1-0.2c0-0.1-0.1-0.2-0.1-0.4c-0.1-0.3-0.2-0.6-0.3-0.8c-0.2-0.5-0.3-0.9-0.5-1.4 c-3.6-10.9-5.4-22.3-5.4-34c0-8.2,0.9-16.4,2.7-24.3c4-17.6,12.3-33.8,24.1-47.1c11.8,13.3,20.1,29.6,24.1,47.2 c1.8,7.8,2.7,15.8,2.7,23.9v0c0,0.1,0,0.2,0,0.3c0,11.7-1.8,23.1-5.4,34l-0.1,0.2C266.7,296.9,259.4,309.7,250,320.4z M188.8,272.6 c-3.7-6.4-6.8-13.2-9.1-20.1c-6-17.9-7.2-36.8-3.5-55.1c16.4,5.5,31.3,14.9,43.3,27.6c-1.7,7.8-2.5,15.9-2.5,24 c0,12.3,1.9,24.4,5.7,35.9c0.1,0.4,0.2,0.7,0.4,1.1c0,0.1,0.1,0.3,0.1,0.4c0,0,0,0.1,0,0.1c0,0.1,0.1,0.2,0.1,0.3c0,0,0,0.1,0,0.1 c0,0.1,0.1,0.2,0.1,0.3c0.1,0.2,0.2,0.5,0.2,0.7c0,0,0,0.1,0,0.1c0,0,0,0.1,0,0.1c0,0.1,0.1,0.3,0.2,0.4c0,0.1,0.1,0.2,0.1,0.3 c0.1,0.2,0.1,0.3,0.2,0.5c0,0,0,0,0,0.1c0,0,0,0,0,0.1c0.1,0.3,0.2,0.6,0.3,0.9c0,0.1,0.1,0.2,0.1,0.3c0.1,0.1,0.1,0.3,0.2,0.4 l0,0.1c0,0.1,0,0.1,0.1,0.2c0,0.1,0,0.1,0.1,0.2c0,0.1,0.1,0.2,0.1,0.2c0.1,0.2,0.1,0.3,0.2,0.5c0,0.1,0.1,0.1,0.1,0.2 c0.1,0.2,0.1,0.4,0.2,0.5c0.1,0.2,0.2,0.4,0.2,0.6c0,0,0,0.1,0.1,0.1c0,0,0,0.1,0.1,0.1c0.1,0.3,0.3,0.6,0.4,0.9c0,0,0,0.1,0.1,0.1 c0,0,0,0,0,0.1l0.2,0.4c0,0.1,0.1,0.2,0.1,0.2s0.1,0.2,0.1,0.2c0,0.1,0,0.1,0.1,0.2c0.1,0.2,0.1,0.3,0.2,0.5 c0.1,0.2,0.1,0.3,0.2,0.5c0.2,0.3,0.3,0.7,0.5,1c0,0,0,0.1,0.1,0.1c0,0,0,0.1,0.1,0.1c0.2,0.3,0.3,0.7,0.5,1 c0.1,0.2,0.2,0.3,0.2,0.5c0,0,0,0,0,0.1c0.1,0.2,0.2,0.3,0.2,0.5c0.1,0.1,0.1,0.3,0.2,0.4c0,0,0,0,0,0.1c0,0.1,0.1,0.1,0.1,0.2 c0,0.1,0.1,0.2,0.1,0.2c0,0.1,0.1,0.1,0.1,0.2c0,0,0,0.1,0.1,0.1c0.1,0.2,0.2,0.5,0.4,0.7c0,0.1,0.1,0.1,0.1,0.2c0,0,0,0.1,0,0.1 c0,0,0,0.1,0.1,0.1c0.1,0.1,0.1,0.2,0.2,0.3c0,0,0,0,0,0c0,0,0,0.1,0.1,0.1c0,0,0,0,0,0c0.1,0.2,0.2,0.3,0.2,0.5c0,0,0,0.1,0.1,0.1 v0c0.2,0.3,0.3,0.6,0.5,0.9c0,0,0,0.1,0,0.1c0,0,0.1,0.1,0.1,0.1c0.1,0.1,0.1,0.2,0.1,0.3c0,0,0,0,0,0.1c0.1,0.2,0.2,0.3,0.3,0.5 c0.1,0.1,0.1,0.3,0.2,0.4c0.1,0.1,0.2,0.3,0.2,0.4c0,0,0,0,0,0c0,0,0.1,0.1,0.1,0.1c0,0,0,0,0,0c0,0,0,0,0,0c0,0.1,0.1,0.2,0.1,0.2 c0,0,0,0,0,0.1c0.2,0.3,0.3,0.5,0.5,0.8c0,0,0,0,0,0c0.2,0.3,0.3,0.6,0.5,0.9c0,0.1,0.1,0.1,0.1,0.2c0.1,0.2,0.2,0.4,0.4,0.6 c0.1,0.1,0.1,0.2,0.2,0.4c0.2,0.3,0.4,0.6,0.6,1c0,0,0,0.1,0.1,0.1c0.2,0.3,0.4,0.6,0.6,0.9c0,0,0,0,0,0c0.1,0.1,0.2,0.2,0.2,0.4 c0,0.1,0.1,0.2,0.2,0.2c0,0,0,0,0,0c0,0.1,0.1,0.1,0.1,0.2l0.2,0.3c0,0.1,0.1,0.1,0.1,0.2c0.2,0.3,0.4,0.6,0.6,0.9 c0.2,0.3,0.3,0.5,0.5,0.8c0,0,0,0.1,0.1,0.1c0.2,0.3,0.4,0.6,0.6,0.8c0,0,0,0.1,0.1,0.1c0.2,0.3,0.5,0.6,0.7,1 c0.2,0.2,0.3,0.4,0.5,0.6c0,0.1,0.1,0.1,0.2,0.2c0,0,0.1,0.1,0.1,0.1c0.1,0.2,0.2,0.3,0.4,0.5c0.1,0.1,0.2,0.3,0.3,0.4 C218.7,309.1,200.7,293.2,188.8,272.6z M170.5,312c-23.4-12.8-41-33.2-49.8-57.7c17.6-4,36.1-3.4,53.6,1.7 c2.4,6.8,5.4,13.4,9.1,19.7c7.4,12.9,17.1,24,28.6,33c8.2,6.4,17,11.6,26.5,15.5C215.4,327.7,191.6,323.5,170.5,312z M384.2,249 c-18.4-4.8-37.7-4.8-56.2-0.1c5.2-18.4,5.6-37.7,1.2-56.2l-0.8-3.2l-3.2,0.9c-17.4,5.2-33.4,14.7-46.5,27.5 c-4.9-17.7-14-33.8-26.5-47.1l-2.3-2.4l-2.3,2.4c-12.5,13.2-21.6,29.4-26.5,47c-13.1-12.8-29-22.2-46.5-27.4l-3.2-0.9l-0.8,3.2 c-4.4,18.5-3.9,37.8,1.2,56.2c-18.5-4.7-37.9-4.7-56.3,0.1l-3.2,0.8l1,3.1c4.3,13.4,11.1,25.7,20.1,36.6 c9.3,11.3,20.7,20.7,33.7,27.8c13,7.1,27,11.6,41.6,13.4c4.5,0.5,9,0.8,13.5,0.8c8.9,0,17.8-1.1,26.4-3.2c0.3-0.1,0.6-0.2,0.9-0.2 l1,0.2c2.7,0.7,5.4,1.2,8.2,1.7c6,1,12.2,1.5,18.3,1.5c4.5,0,9-0.3,13.5-0.8c14.6-1.7,28.6-6.2,41.6-13.4 c13-7.1,24.4-16.5,33.7-27.8c9-10.9,15.8-23.3,20.1-36.6l1-3.1L384.2,249"/></g></symbol></svg>
+<header class="marca"><svg class="iso" viewBox="0 0 228 338" role="img" aria-label="Hera Zenter"><use href="#isoH"/></svg><em>Subir videos</em><button class="salir" id="salir" type="button" hidden>Salir</button></header>
+<main id="app" aria-live="polite"></main>
+<script>
+/* Hera Conmigo · «Subir videos» (docs/CONMIGO.md §Subir videos, docs/SUBIR_VIDEOS_GUIA.md), en conmigo.herazenter.com/subir/.
+   Para el equipo: entra con su correo + 4 últimos del celular (como Conmigo) si su correo está en la lista del equipo
+   (secreto conmigo_admins); se sube el video FINAL directo a Wix (la página no lo procesa), se escoge la portada, se escriben los bloques a
+   mano, se llena la ficha y se publica. Guarda SOLO el token, en sessionStorage (hera_subir_token): dura lo que la pestaña y
+   no pasa a otras pestañas (sí lo podría leer otra página del mismo origen abierta en ESTA pestaña, como Conmigo, que carga hls.js de cdnjs con SRI). Todo con esc(). */
+const LOCAL = /\.localhost$/.test(location.hostname);
+const DEV = new URLSearchParams(location.search).has('dev');
+const API_URL = LOCAL ? '/_functions/checkinApi' : `https://www.herazenter.com/${DEV ? '_functions-dev' : '_functions'}/checkinApi`;
+const LLAVE = 'hera_subir_token';
+const MB = 1024 * 1024, TOPE_CUERPO = 3900, ENCUESTA_MS = 20000;
+const GRUPOS = ['Cuerpo completo', 'Core', 'Glúteo y piernas', 'Espalda y hombros', 'Brazos', 'Movilidad'];
+const NIVELES = ['Todos', 'Esencial', 'Reto'];
+const INTENSIDAD = { 1: 'Suave', 2: 'Media', 3: 'Alta' };
+const TOPES = { titulo: 80, enfoque: 60, descripcion: 400, equipo: 80, coach: 40, disciplina: 30, bloque: 40, bloques: 40 };
+const AVISO_SEGURIDAD = 'Si sientes dolor, detente. Si estás embarazada, en posparto o con una lesión, consulta antes.';
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const FALTA = { video: 'el video', 'video-procesando': 'que Wix termine de procesar el video', 'video-fallo': 'un video que Wix sí pueda procesar (súbelo otra vez)',
+  'video-publico': 'que el video sea privado (súbelo otra vez)', 'video-no-existe': 'el video (Wix ya no lo tiene: súbelo otra vez)', portada: 'la portada', titulo: 'el título', minutos: 'los minutos', bloques: 'al menos 2 bloques bien escritos' };
+const $app = document.getElementById('app'), $salir = document.getElementById('salir');
+const $ = (sel, raiz = document) => raiz.querySelector(sel);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mmss = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+const leerT = t => { const m = /^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s*$/.exec(String(t || '')); if (!m || +m[3] > 59 || (m[1] != null && +m[2] > 59)) return null; return (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]); };
+const diaTxt = ymd => { const d = new Date(ymd + 'T18:00:00Z'); return `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`; };
+const mbTxt = b => (b / MB >= 1024 ? (b / MB / 1024).toFixed(2) + ' GB' : (b / MB).toFixed(b < 10 * MB ? 1 : 0) + ' MB');
+const limpio = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+const ic = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = { palomita: ic('<path d="M5 12.5 9.5 17 19 7.5"/>'), regreso: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'), mas: ic('<path d="M12 5v14M5 12h14"/>'),
+  subir: ic('<path d="M12 16V5M7 10l5-5 5 5M5 19h14"/>') };
+const loto = () => '<svg viewBox="0 0 277 166" aria-hidden="true"><use href="#loto"/></svg>';
+const barras = n => n ? `<span class="int" role="img" aria-label="Intensidad ${esc(INTENSIDAD[n])}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>` : '';
+
+// ------------------------------------------------------------------ sesión y API
+const S = { token: null, lista: null, ed: null, correo: '' };
+const leerToken = () => { try { return sessionStorage.getItem(LLAVE) || null; } catch (_) { return null; } };
+const guardarToken = t => { try { sessionStorage.setItem(LLAVE, t); } catch (_) {} };
+const olvidarToken = () => { try { sessionStorage.removeItem(LLAVE); } catch (_) {} S.token = null; S.correo = ''; };
+try { localStorage.removeItem(LLAVE); } catch (_) {}   // la versión anterior lo guardaba en localStorage
+async function api(accion, datos = {}, reintento = false) {
+  const cuerpo = JSON.stringify({ accion, ...(S.token && accion !== 'conmigoAdminEntrar' ? { token: S.token } : {}), ...datos });
+  if (cuerpo.length > TOPE_CUERPO) return { ok: false, error: 'largo', status: 0 };
+  let r;
+  try { r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, cache: 'no-store', credentials: 'omit', body: cuerpo }); }
+  catch (_) { return { ok: false, error: 'red', status: 0 }; }
+  let b = {}; try { b = await r.json(); } catch (_) {}
+  b = b && typeof b === 'object' ? b : {};
+  b.status = r.status;
+  // Sesión vencida con el editor abierto (revisión 13-dic): NO se tira la ficha, los bloques ni la subida en curso. Se vuelve
+  // a entrar encima (capa) y se repite lo que falló. Solo si escoge salir se pierde lo que no guardó.
+  // Si quitaron su correo de la lista del equipo (403 no-autorizado) no se ofrece volver a entrar: se sale. Si Wix no dejó leer
+  // la lista (503 wix) NO se sale: es «Wix no respondió» y la ficha, los bloques y la subida siguen ahí (revisión v2).
+  if (accion !== 'conmigoAdminEntrar' && r.status === 401 && S.ed && !reintento && await reentrar()) return api(accion, datos, true);
+  if (accion !== 'conmigoAdminEntrar' && (r.status === 401 || (r.status === 403 && b.error === 'no-autorizado'))) {
+    olvidarToken(); salirDelEditor();
+    entrar(r.status === 403 ? 'Tu correo ya no tiene acceso a esta página. Si es un error, avísale a Olmo.' : 'Tu sesión terminó (dura 7 días). Vuelve a entrar con tu correo.');
+    b.sesion = true;
+  }
+  return b;
+}
+const ERRORES = { red: 'Sin conexión. Revisa el internet e intenta de nuevo.', wix: 'Wix no respondió. Intenta de nuevo en un momento.',
+  demasiadas: 'Demasiadas subidas en una hora. Espera un rato y vuelve a intentar.', largo: 'La ficha es muy larga para guardarse de una vez: acorta la descripción o los bloques.' };
+const msjDe = b => b.msj || ERRORES[b.error] || ERRORES.wix;
+/** Error de entrar. «No existe», «dígitos mal» y «no está en la lista» llegan iguales (403 verificacion) a propósito. */
+const errorEntrar = b => b.status === 403 ? 'El correo o los dígitos no coinciden, o ese correo no tiene acceso a esta página.'
+  : b.error === 'espera' ? `Espera ${Math.max(1, +b.segundos || 1)} segundos y vuelve a intentar.`
+  : b.error === 'agotado' ? 'Ya no quedan intentos hoy con ese correo. Intenta mañana o avísale a Olmo.'
+  : b.status === 429 ? 'Hubo muchos intentos. Espera unos minutos y vuelve a intentar.'
+  : b.error === 'correo' ? 'Escribe tu correo completo.' : b.error === 'ult4' ? 'Escribe los 4 últimos dígitos de tu celular.'
+  : b.status === 503 && b.error !== 'wix' ? 'El acceso está cerrado en Wix. Avísale a Olmo.' : b.error === 'red' ? ERRORES.red : ERRORES.wix;
+/** Entra con correo + 4 dígitos. → true si entró. */
+async function entrarCon(email, ult4) {
+  const b = await api('conmigoAdminEntrar', { email, ult4 });
+  if (b.ok && b.token) { S.token = b.token; S.correo = b.correo || email; guardarToken(b.token); return { ok: true }; }
+  return { ok: false, msj: errorEntrar(b) };
+}
+const camposAcceso = (sufijo, correo = '') => `<div class="campo"><label for="email${sufijo}">Tu correo</label><input id="email${sufijo}" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(correo)}" required></div>
+      <div class="campo"><label for="ult4${sufijo}">Últimos 4 dígitos de tu celular</label><input id="ult4${sufijo}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></div>`;
+/** Capa de «tu sesión terminó» encima del editor: true si volvió a entrar, false si escogió salir. Una sola a la vez (la
+ *  encuesta del video y un guardado pueden toparse con el 401 al mismo tiempo). */
+let reentrada = null;
+function reentrar() {
+  if (reentrada) return reentrada;
+  reentrada = new Promise(fin => {
+    const capa = document.createElement('div');
+    capa.className = 'capa'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-labelledby', 'capaTit');
+    capa.innerHTML = `<form class="tarjeta" id="fReentrar" autocomplete="off"><span class="rotulo" id="capaTit">Tu sesión terminó</span>
+      <p class="texto">Vuelve a entrar con tu correo y los 4 dígitos. Lo que llevas (la ficha, los bloques y la subida del video) sigue aquí.</p>
+      ${camposAcceso('2', S.correo)}
+      <p class="error" id="errReentrar" role="alert" hidden></p>
+      <div class="botones"><button class="btn pri" type="submit">Entrar y seguir</button><button class="btn sec" type="button" id="salirReentrar">Salir</button></div></form>`;
+    document.body.appendChild(capa);
+    const cerrar = ok => { capa.remove(); reentrada = null; fin(ok); };
+    const f = capa.querySelector('form'), er = capa.querySelector('#errReentrar');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const email = capa.querySelector('#email2').value.trim(), ult4 = capa.querySelector('#ult42').value.replace(/\D/g, ''), btn = capa.querySelector('button[type=submit]');
+      if (!email || ult4.length !== 4) { er.textContent = !email ? 'Escribe tu correo.' : 'Escribe los 4 últimos dígitos de tu celular.'; er.hidden = false; return; }
+      btn.disabled = true; btn.textContent = 'Entrando…';
+      const r = await entrarCon(email, ult4);
+      if (r.ok) { toast('Listo, sigues donde ibas.'); return cerrar(true); }
+      er.textContent = r.msj;
+      er.hidden = false; btn.disabled = false; btn.textContent = 'Entrar y seguir';
+    });
+    capa.querySelector('#salirReentrar').addEventListener('click', () => { if (confirm('Se pierde lo que no guardaste (y la subida en curso). ¿Salir?')) cerrar(false); });
+    setTimeout(() => { const c = capa.querySelector(S.correo ? '#ult42' : '#email2'); if (c) c.focus(); }, 50);
+  });
+  return reentrada;
+}
+
+let toastT = null;
+function toast(t, ms = 3800) {
+  let el = document.getElementById('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms);
+}
+function pinta(html) { $app.innerHTML = `<section class="vista">${html}</section>`; window.scrollTo(0, 0); $salir.hidden = !S.token; }
+
+// ------------------------------------------------------------------ 1. entrar
+function entrar(error = '') {
+  pinta(`<div class="acceso-par">
+    <div class="protagonista"><span class="sin">${loto()}</span><span class="kicker"><i></i>Hera Conmigo · equipo</span>
+      <h1>sube una rutina <span class="cursiva">en cinco pasos</span></h1>
+      <p>Video, portada, bloques, ficha y publicar. Entra con tu correo y los 4 últimos dígitos de tu celular, como en Conmigo.</p></div>
+    <form class="tarjeta" id="fEntrar" autocomplete="off">
+      <span class="rotulo">Entrar</span>
+      ${camposAcceso('')}
+      <p class="error" id="errEntrar" role="alert"${error ? '' : ' hidden'}>${esc(error)}</p>
+      <button class="btn pri" type="submit">Entrar</button>
+      <p class="texto chico">Solo para el equipo de Hera.</p>
+    </form></div>`);
+  const f = $('#fEntrar');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = $('#email').value.trim(), ult4 = $('#ult4').value.replace(/\D/g, ''), btn = $('button[type=submit]', f), er = $('#errEntrar');
+    const mal = t => { er.textContent = t; er.hidden = false; };
+    if (!email) return mal('Escribe tu correo.');
+    if (ult4.length !== 4) return mal('Escribe los 4 últimos dígitos de tu celular.');
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Entrando…'; er.hidden = true;
+    const r = await entrarCon(email, ult4);
+    if (r.ok) return cargarLista();
+    btn.disabled = false; btn.textContent = 'Entrar'; mal(r.msj);
+  });
+  setTimeout(() => { const c = $('#email'); if (c) c.focus(); }, 50);
+}
+$salir.addEventListener('click', () => {
+  if (sinGuardar() && !confirm('Hay cambios sin guardar. ¿Salir de todos modos?')) return;
+  olvidarToken(); salirDelEditor(); entrar();
+});
+
+// ------------------------------------------------------------------ 2. lista
+async function cargarLista({ pintar = true } = {}) {
+  if (pintar) pinta('<p class="texto">Cargando rutinas…</p>');
+  const b = await api('conmigoAdminLista');
+  if (b.sesion) return;
+  if (!b.ok) {
+    if (pintar) { pinta(`<div class="tarjeta"><p class="error">${esc(msjDe(b))}</p><button class="btn sec" id="reintentar" type="button">Reintentar</button></div>`); $('#reintentar').addEventListener('click', () => cargarLista()); }
+    return;
+  }
+  S.lista = b;
+  if (b.correo) S.correo = b.correo;
+  if (pintar) lista();
+}
+const diasDe = num => ((S.lista && S.lista.calendario) || []).filter(c => c.num === num).map(c => c.fecha);
+const estadoTxt = v => v.archivo === 'FAILED' ? ['mal', 'Video con error'] : v.archivo === 'NO_EXISTE' ? ['mal', 'Video no encontrado'] : v.archivo === 'PENDING' ? ['', 'Wix procesando']
+  : v.estado === 'publicado' ? ['pub', 'Publicada'] : v.estado === 'programado' ? ['prog', 'Programada para ' + (String(v.publicarDesde || '').length >= 10 ? diaTxt(String(v.publicarDesde).slice(0, 10)) : '…')] : ['', 'Borrador'];
+function lista() {
+  const vs = S.lista.videos || [], pub = vs.filter(v => v.estado === 'publicado').length;
+  const tarjetas = vs.slice().sort((a, b) => b.num - a.num).map(v => {
+    const [cls, txt] = estadoTxt(v), dias = diasDe(v.num);
+    return `<article class="tarjeta rutina"><div class="cuadro">${v.poster ? `<img src="${esc(v.poster)}" alt="" loading="lazy">` : `<span class="sin">${loto()}</span>`}${v.minutos ? `<span class="min">${esc(v.minutos)} min</span>` : ''}</div>
+      <div class="cuerpo"><span class="kicker"><i></i>Rutina ${esc(v.num)}</span><div class="nombre">${esc(v.titulo || 'Sin título')}</div>
+      ${dias.length ? `<div class="dias">Reto: ${dias.map(d => esc(diaTxt(d))).join(', ')}</div>` : ''}
+      <div class="pie"><span class="estado ${cls}">${esc(txt)}</span><button class="btn sec chico" type="button" data-editar="${esc(v.num)}">Editar</button></div></div></article>`;
+  }).join('');
+  pinta(`<div class="protagonista"><span class="sin">${loto()}</span><span class="kicker"><i></i>Hera Conmigo · equipo</span>
+      <h1>tus rutinas, <span class="cursiva">listas para salir</span></h1>
+      <div class="meta"><span><b>${pub}</b>publicadas</span><span><b>${vs.length - pub}</b>sin publicar</span></div>
+      <div class="acciones"><button class="btn acento" id="nueva" type="button">${ICON.mas}Subir rutina nueva</button></div>
+      ${S.correo ? `<p class="quien">Entraste como ${esc(S.correo)}</p>` : ''}</div>
+    ${vs.length ? `<div class="grilla">${tarjetas}</div>` : '<p class="texto">Todavía no hay rutinas.</p>'}`);
+  $('#nueva').addEventListener('click', () => editor(null));
+  $app.querySelectorAll('[data-editar]').forEach(b => b.addEventListener('click', () => editor(+b.dataset.editar)));
+}
+
+// ------------------------------------------------------------------ 3. editor
+/* Estado del editor. v = la ficha como se guarda; bloques = [{t (texto m:ss), nombre}]; local = el video elegido en esta compu
+   (vista previa); subida = la subida en curso; archivo = lo que dice Wix del fileId (READY | PENDING | FAILED). */
+let encuestaT = null;
+function salirDelEditor() {
+  clearTimeout(encuestaT); encuestaT = null;
+  const e = S.ed; if (!e) return;
+  if (e.subida && e.subida.xhr) e.subida.xhr.abort();
+  if (e.local && e.local.url) URL.revokeObjectURL(e.local.url);
+  if (e.portadaUrl) URL.revokeObjectURL(e.portadaUrl);
+  S.ed = null;
+}
+/** ¿Hay algo que se pierde si se cierra? Cambios, una subida en curso o un video nuevo esperando a Wix para cambiarse. */
+const sinGuardar = () => !!(S.ed && (S.ed.subida || S.ed.cambios || (S.ed.nuevo && S.ed.nuevo.estado === 'PENDING')));
+window.addEventListener('beforeunload', ev => { if (sinGuardar()) { ev.preventDefault(); ev.returnValue = ''; } });
+
+function editor(num) {
+  salirDelEditor();
+  const fila = num == null ? null : (S.lista.videos || []).find(v => v.num === num);
+  const bl = String((fila && fila.bloques) || '').split('\n').map(l => /^\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\s+(.+?)\s*$/.exec(l)).filter(Boolean).map(m => ({ t: m[1], nombre: m[2] }));
+  S.ed = {
+    num, estado: fila ? fila.estado : 'borrador', cambios: false, rev: 0, autoPendiente: false, nuevo: null, minutosAuto: !fila || !fila.minutos,
+    v: { titulo: fila ? fila.titulo || '' : '', minutos: fila && fila.minutos ? fila.minutos : '', enfoque: fila ? fila.enfoque || '' : '',
+      nivel: fila && fila.nivel ? fila.nivel : 'Todos', descripcion: fila ? fila.descripcion || '' : '', intensidad: fila && fila.intensidad ? +fila.intensidad : null,
+      grupos: new Set(String((fila && fila.grupos) || '').split(',').map(x => x.trim()).filter(x => GRUPOS.includes(x))), tipo: fila ? fila.tipo || '' : 'completa',
+      equipo: fila ? fila.equipo || '' : 'Tu mat', coach: fila ? fila.coach || '' : 'Belén', disciplina: fila ? fila.disciplina || '' : 'Pilates Mat',
+      fileId: fila ? fila.fileId || '' : '', poster: fila ? fila.poster || '' : '', publicado: !!(fila && fila.publicado === true),
+      publicarDesde: fila && fila.publicarDesde ? String(fila.publicarDesde) : '', orden: fila && fila.orden != null ? fila.orden : '' },
+    bloques: bl.length ? bl : [{ t: '0:00', nombre: 'Bienvenida' }],
+    archivo: fila && fila.fileId ? { estado: fila.estado === 'publicado' ? 'READY' : fila.archivo || null, privado: null } : null,
+    local: null, subida: null, portadaUrl: null, recorte: null, error: null
+  };
+  pintaEditor();
+  if (S.ed.v.fileId && S.ed.archivo && S.ed.archivo.estado !== 'READY') revisarArchivo();
+}
+const E = () => S.ed;
+function marcarCambio() { const e = E(); if (e) { e.cambios = true; e.rev++; pintaPublicar(); pintaAsi(); } }
+
+function pintaEditor() {
+  const e = E(), v = e.v, ops = (S.lista && S.lista.opciones) || {};
+  const datalist = (id, xs) => `<datalist id="${id}">${(xs || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  pinta(`<button class="enlace" id="volver" type="button">${ICON.regreso}Rutinas</button>
+    <div class="protagonista"><span class="sin">${loto()}</span><span class="kicker" id="kickerEd"><i></i></span>
+      <h1 id="tituloEd"></h1><p id="subEd"></p></div>
+
+    <section class="tarjeta" id="secVideo"><div class="paso"><span class="n">1</span><h2 class="rotulo">Video</h2><span class="sub">MP4 o MOV, ya editado</span></div><div id="marco"></div><div id="video"></div></section>
+
+    <section class="tarjeta" id="secPortada"><div class="paso"><span class="n">2</span><h2 class="rotulo">Portada</h2><span class="sub">16:9 · 1280×720</span></div><div id="portada"></div></section>
+
+    <section class="tarjeta" id="secBloques"><div class="paso"><span class="n">3</span><h2 class="rotulo">Bloques</h2><span class="sub">a mano, m:ss</span></div>
+      <p class="texto">Un bloque por parte de la rutina. La clienta los ve antes de empezar y salta entre ellos.</p>
+      <ol class="bloques" id="bloques"></ol>
+      <div class="botones"><button class="btn sec chico" type="button" id="agregarBloque">${ICON.mas}Agregar bloque</button><button class="btn sec chico" type="button" id="despedida" hidden>Agregar «Despedida» al final</button></div>
+      <p class="error" id="errBloques" hidden></p></section>
+
+    <section class="tarjeta" id="secFicha"><div class="paso"><span class="n">4</span><h2 class="rotulo">Ficha</h2></div>
+      <div class="campo" id="c-titulo"><label for="f-titulo">Título</label><input id="f-titulo" maxlength="${TOPES.titulo}" placeholder="Full body 5: core, glúteo y espalda" value="${esc(v.titulo)}"><span class="cuenta" data-de="titulo"></span></div>
+      <div class="rejilla dos">
+        <div class="campo" id="c-enfoque"><label for="f-enfoque">Enfoque</label><input id="f-enfoque" maxlength="${TOPES.enfoque}" placeholder="Fuerza y control" value="${esc(v.enfoque)}"></div>
+        <div class="campo" id="c-minutos"><label for="f-minutos">Minutos</label><input id="f-minutos" type="number" inputmode="numeric" min="1" max="300" step="1" value="${esc(v.minutos)}"><span class="ayuda" id="ayudaMin"></span></div>
+      </div>
+      <div class="campo" id="c-descripcion"><label for="f-descripcion">Descripción</label><textarea id="f-descripcion" maxlength="${TOPES.descripcion}" placeholder="Qué se trabaja y para quién es.">${esc(v.descripcion)}</textarea><span class="cuenta" data-de="descripcion"></span>
+        <button class="btn sec chico" type="button" id="avisos">Agregar avisos de seguridad</button></div>
+      <div class="campo"><span class="etq">Nivel</span><div class="opciones" id="nivel">${NIVELES.map(n => `<button class="opc" type="button" data-nivel="${esc(n)}">${n === 'Todos' ? 'Todo nivel' : esc(n)}</button>`).join('')}</div></div>
+      <div class="campo" id="c-intensidad"><span class="etq">Intensidad</span><div class="fuegos" id="fuegos"></div></div>
+      <div class="campo"><span class="etq">Tipo</span><div class="opciones" id="tipo"><button class="opc" type="button" data-tipo="completa">Rutina completa</button><button class="opc" type="button" data-tipo="enfocada">Por zona</button></div></div>
+      <div class="campo" id="c-grupos"><span class="etq">Zonas</span><div class="opciones" id="grupos">${GRUPOS.map(g => `<button class="opc" type="button" data-grupo="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
+      <div class="rejilla dos">
+        <div class="campo" id="c-equipo"><label for="f-equipo">Equipo</label><input id="f-equipo" maxlength="${TOPES.equipo}" value="${esc(v.equipo)}"></div>
+        <div class="campo" id="c-coach"><label for="f-coach">Coach</label><input id="f-coach" maxlength="${TOPES.coach}" list="l-coach" value="${esc(v.coach)}">${datalist('l-coach', ops.coaches)}</div>
+        <div class="campo" id="c-disciplina"><label for="f-disciplina">Disciplina</label><input id="f-disciplina" maxlength="${TOPES.disciplina}" list="l-disciplina" value="${esc(v.disciplina)}">${datalist('l-disciplina', ops.disciplinas)}</div>
+      </div>
+      <div class="div"></div>
+      <span class="rotulo">Así se verá</span><div class="asi" id="asi"></div></section>
+
+    <section class="tarjeta" id="secPublicar"><div class="paso"><span class="n">5</span><h2 class="rotulo">Publicar</h2><span class="sub" id="estadoEd"></span></div><div id="publicar"></div>
+      <div class="div"></div><span class="rotulo">Día del reto</span><div id="reto"></div></section>`);
+  $('#volver').addEventListener('click', () => {
+    const x = E();
+    if (x && x.subida && !confirm('El video se está subiendo. Si sales, se cancela. ¿Salir?')) return;
+    if (x && !x.subida && sinGuardar() && !confirm('Hay cambios sin guardar. ¿Salir de todos modos?')) return;
+    salirDelEditor(); cargarLista();
+  });
+  // ficha: textos
+  for (const k of ['titulo', 'enfoque', 'descripcion', 'equipo', 'coach', 'disciplina']) {
+    const el = $('#f-' + k);
+    el.addEventListener('input', () => { E().v[k] = el.value; cuenta(k); quitarError(k); marcarCambio(); if (k === 'titulo') pintaCabecera(); });
+    cuenta(k);
+  }
+  $('#f-minutos').addEventListener('input', ev => { const x = E(); x.v.minutos = ev.target.value; x.minutosAuto = false; quitarError('minutos'); validarBloquesUI(); marcarCambio(); });
+  $('#avisos').addEventListener('click', () => {
+    const x = E(), d = limpio(x.v.descripcion);
+    if (d.includes(AVISO_SEGURIDAD)) return toast('Ya tiene los avisos de seguridad.');
+    const nueva = (d ? d + ' ' : '') + AVISO_SEGURIDAD;
+    if (nueva.length > TOPES.descripcion) return toast(`No caben: la descripción pasaría de ${TOPES.descripcion} letras.`);
+    x.v.descripcion = nueva; $('#f-descripcion').value = nueva; cuenta('descripcion'); marcarCambio();
+  });
+  $('#nivel').addEventListener('click', ev => { const b = ev.target.closest('[data-nivel]'); if (!b) return; E().v.nivel = b.dataset.nivel; pintaChips(); marcarCambio(); });
+  $('#tipo').addEventListener('click', ev => { const b = ev.target.closest('[data-tipo]'); if (!b) return; const x = E(); x.v.tipo = x.v.tipo === b.dataset.tipo ? '' : b.dataset.tipo; pintaChips(); marcarCambio(); });
+  $('#grupos').addEventListener('click', ev => { const b = ev.target.closest('[data-grupo]'); if (!b) return; const g = E().v.grupos; g.has(b.dataset.grupo) ? g.delete(b.dataset.grupo) : g.add(b.dataset.grupo); quitarError('grupos'); pintaChips(); marcarCambio(); });
+  $('#agregarBloque').addEventListener('click', () => agregarBloque());
+  $('#despedida').addEventListener('click', () => {
+    const x = E(), ult = x.bloques.reduce((m, b) => Math.max(m, leerT(b.t) ?? 0), 0), dur = x.local && x.local.dur;
+    const t = dur ? Math.max(ult + 30, Math.floor(dur - 60)) : ult + 60;
+    agregarBloque({ t: mmss(t), nombre: 'Despedida' });
+  });
+  pintaCabecera(); pintaMarco(); pintaVideo(); pintaPortada(); pintaBloques(); pintaChips(); pintaAsi(); pintaPublicar(); pintaReto(); ayudaMinutos();
+}
+function cuenta(k) { const el = $(`.cuenta[data-de="${k}"]`); if (el) el.textContent = `${limpio(E().v[k]).length} / ${TOPES[k]}`; }
+function quitarError(k) { const c = $('#c-' + k); if (c) { c.classList.remove('mal'); const er = $('.error', c); if (er) er.remove(); } }
+function ponerError(k, msj) {
+  const c = $('#c-' + k) || (k === 'bloques' ? $('#secBloques') : k === 'poster' ? $('#secPortada') : k === 'fileId' ? $('#secVideo') : null);
+  if (!c) return toast(msj);
+  if (k === 'bloques') { const er = $('#errBloques'); er.textContent = msj; er.hidden = false; }
+  else { c.classList.add('mal'); const er = $('.error', c) || c.appendChild(Object.assign(document.createElement('p'), { className: 'error' })); er.textContent = msj; }
+  c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function pintaCabecera() {
+  const e = E(); if (!e) return;
+  $('#kickerEd').innerHTML = `<i></i>${e.num == null ? 'Rutina nueva' : 'Rutina ' + esc(e.num)} · ${esc(estadoTxt({ estado: e.estado, publicarDesde: e.v.publicarDesde })[1])}`;
+  const t = limpio(e.v.titulo);
+  $('#tituloEd').innerHTML = t ? esc(t) : e.num == null ? 'rutina <span class="cursiva">nueva</span>' : `rutina <span class="cursiva">${esc(e.num)}</span>`;
+  $('#subEd').textContent = e.num == null ? 'Se le da número al guardarla por primera vez.' : 'Los cambios se ven en Conmigo en un minuto.';
+}
+function pintaChips() {
+  const v = E().v;
+  $app.querySelectorAll('[data-nivel]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.nivel === v.nivel)));
+  $app.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tipo === v.tipo)));
+  $app.querySelectorAll('[data-grupo]').forEach(b => b.setAttribute('aria-pressed', String(v.grupos.has(b.dataset.grupo))));
+  const n = v.intensidad || 0;
+  $('#fuegos').innerHTML = [1, 2, 3].map(i => `<button type="button" data-int="${i}" aria-label="Intensidad ${i}: ${INTENSIDAD[i]}" aria-pressed="${i === n}"><i class="${i <= n ? 'on' : ''}"></i></button>`).join('')
+    + `<span class="nivel">${n ? INTENSIDAD[n] : 'Sin marcar'}</span>${n ? '<button class="quitar" type="button" data-int="0">Quitar</button>' : ''}`;
+  $('#fuegos').querySelectorAll('[data-int]').forEach(b => b.addEventListener('click', () => { E().v.intensidad = +b.dataset.int || null; pintaChips(); marcarCambio(); }));
+}
+function pintaAsi() {
+  const e = E(); if (!e || !$('#asi')) return;
+  const v = e.v, img = e.portadaUrl || v.poster;
+  const ficha = [limpio(v.disciplina), limpio(v.enfoque), v.nivel === 'Todos' ? 'Todo nivel' : v.nivel].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+  $('#asi').innerHTML = `<div class="cuadro">${img ? `<img src="${esc(img)}" alt="">` : `<span class="sin">${loto()}</span>`}${+v.minutos ? `<span class="min">${esc(+v.minutos)} min</span>` : ''}</div>
+    <div class="nombre">${esc(limpio(v.titulo) || 'Título de la rutina')}</div><div class="ficha">${barras(v.intensidad)}${ficha}</div>`;
+}
+function ayudaMinutos() {
+  const e = E(), el = $('#ayudaMin'); if (!el) return;
+  el.textContent = e.local && e.local.dur ? `El video dura ${mmss(e.local.dur)}.` : '';
+}
+
+// ---- 3.1 video: vista previa local + subida directa a Wix (PUT a la liga) + espera a que Wix lo procese
+/** La vista previa del video elegido en esta compu. Se arma UNA vez por archivo (repintar el estado no la recarga). */
+function pintaMarco() {
+  const e = E(), m = $('#marco'); if (!m) return;
+  if (!e.local) { m.innerHTML = ''; return; }
+  m.innerHTML = `<div class="marco"><video id="prev" src="${esc(e.local.url)}" controls playsinline preload="metadata"></video></div>`;
+  const pv = $('#prev');
+  pv.addEventListener('loadedmetadata', () => {
+    const x = E(); if (!x || !x.local) return;
+    x.local.dur = Number.isFinite(pv.duration) && pv.duration > 0 ? pv.duration : 0;   // algunos archivos dicen Infinity hasta recorrerlos
+    if (x.minutosAuto && Number.isFinite(pv.duration) && pv.duration > 0) {
+      const mm = Math.max(1, Math.floor(pv.duration / 60) + (pv.duration % 60 >= 30 ? 1 : 0));   // hacia arriba desde los 30 s
+      x.v.minutos = mm; $('#f-minutos').value = mm;
+    }
+    ayudaMinutos(); pintaPortada(); pintaBloques(); pintaAsi(); pintaPublicar();
+  }, { once: true });
+  pv.addEventListener('seeked', cuadroVivo);
+  pv.addEventListener('error', () => toast('Esta compu no puede mostrar el video (la subida sigue). Prueba en Chrome o Safari.'), { once: true });
+}
+function pintaVideo() {
+  const e = E(), caja = $('#video'); if (!caja) return;
+  const a = e.archivo, s = e.subida;
+  const estadoWix = !e.v.fileId || s ? '' : !a || !a.estado ? '<p class="nota">Revisando el video en Wix…</p>'
+    : a.estado === 'READY' ? `<span class="ok">${ICON.palomita}Video subido y listo en Wix</span>${a.privado === false ? '<p class="nota alerta">Wix lo tiene como PÚBLICO. Súbelo otra vez desde esta página (aquí siempre se sube privado).</p>' : ''}`
+    : a.estado === 'FAILED' ? '<p class="nota alerta">Wix no pudo procesar este video. Revisa que sea MP4 (H.264) y súbelo otra vez.</p>'
+    : a.estado === 'NO_EXISTE' ? '<p class="nota alerta">Wix ya no tiene este video (¿lo borraron del Media Manager?). Súbelo otra vez.</p>'
+    : `<span class="ok">${ICON.palomita}Video subido</span><p class="nota">Wix lo está procesando, puede tardar 15–30 min; puedes seguir llenando la ficha.</p>`;
+  // Video NUEVO de una rutina publicada o programada: las clientas siguen con el anterior hasta que Wix procese el nuevo.
+  const n = e.nuevo, estadoNuevo = !n || s ? '' : n.estado === 'PENDING' ? `<span class="ok">${ICON.palomita}Video nuevo subido</span><p class="nota">Wix lo está procesando (15–30 min). Las clientas siguen viendo el video anterior; cuando Wix termine, se cambia solo. Deja esta pestaña abierta.</p>`
+    : n.estado === 'READY' && n.privado !== false ? `<p class="nota">El video nuevo ya está listo en Wix; se cambia al guardar.</p>`
+    : `<p class="nota alerta">${n.estado === 'READY' ? 'Wix tiene el video nuevo como PÚBLICO.' : 'Wix no pudo procesar el video nuevo.'} Las clientas siguen viendo el anterior. Súbelo otra vez.</p>`;
+  caja.innerHTML = `<div class="archivo">
+    ${s ? `<div class="avance" id="avance"><div class="barra"><i></i></div><div class="datos"><span id="pct"></span><span id="mbs"></span></div></div>
+      ${s.error ? `<p class="nota alerta">${esc(s.error)}</p><div class="botones"><button class="btn pri chico" type="button" id="reintentarSubida">Reintentar</button><button class="btn sec chico" type="button" id="cancelarSubida">Quitar</button></div>`
+        : '<div class="botones"><button class="btn sec chico" type="button" id="cancelarSubida">Cancelar subida</button></div><p class="texto">No cierres esta pestaña mientras sube.</p>'}` : ''}
+    ${estadoWix}
+    ${estadoNuevo}
+    ${s ? '' : `<label class="btn ${e.v.fileId ? 'sec' : 'pri'} elegir">${ICON.subir}${e.v.fileId || e.local ? 'Reemplazar video' : 'Elegir video'}<input type="file" id="archivoVideo" accept="video/mp4,video/quicktime"></label>`}
+  </div>`;
+  const inp = $('#archivoVideo'); if (inp) inp.addEventListener('change', () => { if (inp.files[0]) elegirVideo(inp.files[0]); });
+  const can = $('#cancelarSubida'); if (can) can.addEventListener('click', cancelarSubida);
+  const re = $('#reintentarSubida'); if (re) re.addEventListener('click', () => subirVideo());
+  if (s) pintaAvance();
+}
+function pintaAvance() {
+  const s = E() && E().subida; if (!s || !$('#avance')) return;
+  const pct = s.total ? Math.floor(100 * s.cargado / s.total) : 0;
+  $('#avance .barra i').style.width = pct + '%';
+  $('#pct').textContent = s.error ? 'Se detuvo' : s.cargado >= s.total && s.total ? 'Terminando…' : pct + ' %';
+  $('#mbs').textContent = `${mbTxt(s.cargado || 0)} de ${mbTxt(s.total || 0)}`;
+}
+function tipoVideo(f) { const t = String(f.type || '').toLowerCase(); if (t === 'video/mp4' || t === 'video/quicktime') return t; return /\.mov$/i.test(f.name) ? 'video/quicktime' : /\.mp4$/i.test(f.name) ? 'video/mp4' : null; }
+function elegirVideo(f) {
+  const e = E(), mime = tipoVideo(f);
+  if (!mime) return toast('El video tiene que ser MP4 o MOV.');
+  if (f.size < MB || f.size > 6 * 1024 * MB) return toast('El video tiene que pesar entre 1 MB y 6 GB.');
+  if (e.local && e.local.url) URL.revokeObjectURL(e.local.url);
+  e.local = { file: f, mime, url: URL.createObjectURL(f), dur: null };
+  e.recorte = null;
+  pintaMarco(); subirVideo();
+}
+/** Pide la liga a Wix (a través del API) y sube el archivo directo con PUT: el archivo nunca pasa por el API. */
+function ligaValida(u) { return /^https:\/\/upload\.wixmp\.com\//.test(u) || (LOCAL && /^\/_subida\/\d+$/.test(u)); }
+async function pedirLiga(tipo, mime, bytes) {
+  const b = await api('conmigoAdminSubida', { tipo, mime, bytes, num: E() ? E().num : null });
+  if (b.sesion) return null;
+  if (!b.ok || !ligaValida(String(b.uploadUrl || ''))) throw new Error(msjDe(b));
+  return b;
+}
+function ponerArchivo(liga, archivo, mime, alAvanzar) {
+  let xhr = null;
+  const promesa = new Promise((ok, mal) => {
+    xhr = new XMLHttpRequest();
+    xhr.open('PUT', liga.uploadUrl + (liga.uploadUrl.includes('?') ? '&' : '?') + 'filename=' + encodeURIComponent(liga.fileName));
+    xhr.setRequestHeader('Content-Type', mime);
+    xhr.upload.addEventListener('progress', ev => { if (ev.lengthComputable && alAvanzar) alAvanzar(ev.loaded, ev.total); });
+    xhr.addEventListener('load', () => {
+      let j = null; try { j = JSON.parse(xhr.responseText); } catch (_) {}
+      const id = j && j.file && (j.file.id || j.file._id);
+      if (xhr.status >= 200 && xhr.status < 300 && /^[A-Za-z0-9_.~-]{4,200}$/.test(String(id || ''))) ok(j.file); else mal(new Error('Wix no aceptó el archivo (' + xhr.status + ').'));
+    });
+    xhr.addEventListener('error', () => mal(new Error('Se cortó la conexión.')));
+    xhr.addEventListener('abort', () => mal(Object.assign(new Error('cancelada'), { cancelada: true })));
+    xhr.send(archivo);
+  });
+  return { xhr, promesa };
+}
+async function subirVideo() {
+  const e = E(); if (!e || !e.local) return;
+  const local = e.local, f = local.file;
+  // Esta subida: si la cancelan y eligen otro video mientras se pedía la liga, la vieja ya no sigue (revisión 13-dic).
+  const s = { cargado: 0, total: f.size, error: null, xhr: null };
+  e.subida = s;
+  pintaVideo(); pintaPublicar();
+  try {
+    const liga = await pedirLiga('video', local.mime, f.size);
+    if (!liga || E() !== e || e.subida !== s) return;
+    const p = ponerArchivo(liga, f, local.mime, (c, t) => { if (e.subida === s) { s.cargado = c; s.total = t; pintaAvance(); } });
+    s.xhr = p.xhr;
+    const file = await p.promesa;
+    if (E() !== e || e.subida !== s) return;
+    const id = String(file.id || file._id), privado = file.private === true ? true : null;
+    e.subida = null; e.cambios = true; e.rev++;
+    if (e.estado === 'borrador') {
+      e.v.fileId = id; e.archivo = { estado: 'PENDING', privado };
+      toast('Video subido. Wix lo está procesando.');
+      // Para no perder el video si se cierra la pestaña: una rutina en borrador se guarda sola al terminar de subir.
+      guardar('auto');
+    } else {
+      // Publicada o programada: se queda con su video hasta que Wix procese el nuevo (si no, ningún guardado pasaría la guarda
+      // de publicación por 15–30 min). revisarArchivo lo cambia solo cuando esté READY.
+      e.nuevo = { fileId: id, estado: 'PENDING', privado };
+      toast('Video nuevo subido. Las clientas siguen con el anterior hasta que Wix lo procese.');
+    }
+    pintaVideo(); pintaPublicar();
+    revisarArchivo(true);
+  } catch (err) {
+    if (E() !== e || e.subida !== s) return;
+    if (err && err.cancelada) { e.subida = null; toast('Subida cancelada.'); }
+    else { e.subida.error = (err && err.message) || 'La subida falló.'; e.subida.xhr = null; }
+    pintaVideo(); pintaPublicar();
+  }
+}
+function cancelarSubida() { const e = E(); if (!e || !e.subida) return; if (e.subida.xhr) e.subida.xhr.abort(); e.subida = null; pintaVideo(); pintaPublicar(); }
+/** Pregunta a Wix si ya procesó el video; si no, vuelve a preguntar cada 20 s mientras el editor siga abierto. */
+async function revisarArchivo(esperar = false) {
+  clearTimeout(encuestaT);
+  const e = E(); if (!e) return;
+  const n = e.nuevo, id = n ? n.fileId : e.v.fileId; if (!id) return;
+  const pendiente = () => (n ? e.nuevo === n && n.estado === 'PENDING' : !e.archivo || e.archivo.estado === 'PENDING' || !e.archivo.estado);
+  const sig = () => { if (E() === e && pendiente()) encuestaT = setTimeout(() => revisarArchivo(), ENCUESTA_MS); };
+  if (esperar) return sig();
+  const b = await api('conmigoAdminArchivo', { fileId: id });
+  if (E() !== e || b.sesion) return;
+  // 404: Wix ya no tiene ese archivo (revisión 13-dic). Se deja de preguntar y se pide subirlo otra vez.
+  const estado = b.status === 404 ? 'NO_EXISTE' : b.ok ? b.estado : null;
+  if (n) {
+    if (e.nuevo !== n) return;
+    if (estado && estado !== n.estado) {
+      n.estado = estado; n.privado = b.privado;
+      pintaVideo(); pintaPublicar();
+      if (estado === 'READY' && b.privado !== false) { toast('Wix terminó de procesar el video nuevo; se cambia ahora.'); guardar('auto'); }
+    }
+    return sig();
+  }
+  if (e.v.fileId !== id) return;
+  if (estado) { const antes = e.archivo && e.archivo.estado; e.archivo = { estado, privado: b.ok ? b.privado : null }; if (antes !== estado) { if (estado === 'READY') toast('Wix terminó de procesar el video.'); pintaVideo(); pintaPublicar(); } }
+  sig();
+}
+
+// ---- 3.2 portada: un cuadro del video (o una imagen) → recorte 16:9 con zoom y encuadre → JPEG 1280×720
+function pintaPortada() {
+  const e = E(), caja = $('#portada'); if (!caja) return;
+  const pv = e.local && e.local.dur ? `${e.recorte ? '' : '<canvas class="vivo" id="vivo" width="640" height="360" aria-label="Cuadro del video en ese momento"></canvas>'}<div class="deslizador"><span>Buscar momento</span><input type="range" id="momento" min="0" max="${Math.floor(e.local.dur * 10) / 10}" step="0.1" value="0"><output id="momentoT">0:00</output></div>
+      <button class="btn sec chico" type="button" id="usarCuadro">Usar este cuadro</button>` : e.local ? '<p class="texto">Cargando la vista previa del video…</p>' : '';
+  const actual = e.portadaUrl || e.v.poster;
+  caja.innerHTML = `<div class="recorte">
+    ${actual && !e.recorte ? `<div class="asi"><div class="cuadro"><img src="${esc(actual)}" alt="Portada actual"></div><span class="ok">${ICON.palomita}Portada lista</span></div>` : ''}
+    ${e.local ? '<p class="texto">Busca un momento con la coach de frente y sin cuenta regresiva en pantalla.</p>' : ''}
+    ${pv}
+    ${e.recorte ? `<canvas id="lienzo" width="1280" height="720" aria-label="Recorte de la portada; arrastra para encuadrar"></canvas>
+      <div class="deslizador"><span>Zoom</span><input type="range" id="zoom" min="1" max="2" step="0.01" value="${e.recorte.z}"><output id="zoomT"></output></div>
+      <div class="deslizador"><span>Izquierda · derecha</span><input type="range" id="encX" min="0" max="1" step="0.005" value="${e.recorte.x}"><output id="encXT"></output></div>
+      <div class="deslizador"><span>Arriba · abajo</span><input type="range" id="encY" min="0" max="1" step="0.005" value="${e.recorte.y}"><output id="encYT"></output></div>
+      <p class="texto">Arrastra la imagen o usa el zoom para quitar esquinas con la cuenta regresiva, la tablet o logos.</p>
+      <div class="botones"><button class="btn pri chico" type="button" id="usarPortada">Usar esta portada</button><button class="btn sec chico" type="button" id="descartarRecorte">Descartar</button></div>` : ''}
+    <label class="btn sec chico elegir">${e.local ? 'O subir una imagen' : actual ? 'Cambiar por una imagen' : 'Subir imagen'}<input type="file" id="archivoImagen" accept="image/jpeg,image/png,image/webp"></label>
+    ${!e.local && !actual ? `<p class="texto">${e.v.fileId ? 'Sin el video en esta compu, la portada se sube como imagen' : 'Elige el video arriba para sacar la portada de un cuadro, o sube una imagen'} (JPEG, PNG o WebP; se convierte a JPEG).</p>` : ''}
+  </div>`;
+  const pvEl = $('#prev'), mom = $('#momento');
+  if (mom && pvEl) {
+    mom.value = String(Math.min(+mom.max, pvEl.currentTime || 0)); $('#momentoT').textContent = mmss(+mom.value);
+    mom.addEventListener('input', () => { pvEl.pause(); pvEl.currentTime = +mom.value; $('#momentoT').textContent = mmss(+mom.value); });
+    cuadroVivo();
+    $('#usarCuadro').addEventListener('click', () => {
+      if (!pvEl.videoWidth) return toast('El video todavía no carga.');
+      const c = document.createElement('canvas'); c.width = pvEl.videoWidth; c.height = pvEl.videoHeight;
+      c.getContext('2d').drawImage(pvEl, 0, 0);
+      E().recorte = { src: c, w: c.width, h: c.height, z: 1, x: .5, y: .5 }; pintaPortada();
+    });
+  }
+  const im = $('#archivoImagen'); im.addEventListener('change', () => { if (im.files[0]) elegirImagen(im.files[0]); });
+  if (e.recorte) armarRecorte();
+}
+function cuadroVivo() {
+  const pv = $('#prev'), cv = $('#vivo'); if (!pv || !cv || !pv.videoWidth) return;
+  const ctx = cv.getContext('2d'), r = Math.min(pv.videoWidth / 16, pv.videoHeight / 9), w = r * 16, h = r * 9;
+  ctx.drawImage(pv, (pv.videoWidth - w) / 2, (pv.videoHeight - h) / 2, w, h, 0, 0, 640, 360);
+}
+async function elegirImagen(f) {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast('La imagen tiene que ser JPEG, PNG o WebP.');
+  if (f.size > 25 * MB) return toast('La imagen pesa demasiado.');
+  const url = URL.createObjectURL(f), img = new Image();
+  img.src = url;
+  try { await img.decode(); } catch (_) { URL.revokeObjectURL(url); return toast('No se pudo abrir la imagen.'); }
+  if (img.naturalWidth < 640) toast('La imagen es chica: se verá borrosa. Mejor una de 1280 px de ancho o más.');
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0);
+  URL.revokeObjectURL(url);
+  E().recorte = { src: c, w: c.width, h: c.height, z: 1, x: .5, y: .5 }; pintaPortada();
+}
+function geometria(r) {
+  const base = Math.min(r.w / 16, r.h / 9), cw = base * 16 / r.z, ch = base * 9 / r.z;
+  return { cw, ch, sx: (r.w - cw) * r.x, sy: (r.h - ch) * r.y };
+}
+function dibujarRecorte() {
+  const r = E().recorte, cv = $('#lienzo'); if (!r || !cv) return;
+  const g = geometria(r), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#EFE6DA'; ctx.fillRect(0, 0, 1280, 720);
+  ctx.drawImage(r.src, g.sx, g.sy, g.cw, g.ch, 0, 0, 1280, 720);
+  $('#zoomT').textContent = r.z.toFixed(2) + '×'; $('#encXT').textContent = Math.round(r.x * 100) + ' %'; $('#encYT').textContent = Math.round(r.y * 100) + ' %';
+  $('#zoom').value = r.z; $('#encX').value = r.x; $('#encY').value = r.y;
+}
+function armarRecorte() {
+  const cv = $('#lienzo'), r = () => E().recorte, lim = x => Math.max(0, Math.min(1, x));
+  $('#zoom').addEventListener('input', ev => { r().z = +ev.target.value; dibujarRecorte(); });
+  $('#encX').addEventListener('input', ev => { r().x = +ev.target.value; dibujarRecorte(); });
+  $('#encY').addEventListener('input', ev => { r().y = +ev.target.value; dibujarRecorte(); });
+  let arr = null;
+  cv.addEventListener('pointerdown', ev => { arr = { x: ev.clientX, y: ev.clientY }; cv.setPointerCapture(ev.pointerId); });
+  cv.addEventListener('pointermove', ev => {
+    if (!arr) return;
+    const rc = r(), g = geometria(rc), caja = cv.getBoundingClientRect();
+    const dx = (ev.clientX - arr.x) * g.cw / caja.width, dy = (ev.clientY - arr.y) * g.ch / caja.height;
+    if (rc.w - g.cw > 0.5) rc.x = lim(rc.x - dx / (rc.w - g.cw));
+    if (rc.h - g.ch > 0.5) rc.y = lim(rc.y - dy / (rc.h - g.ch));
+    arr = { x: ev.clientX, y: ev.clientY }; dibujarRecorte();
+  });
+  const soltar = () => { arr = null; };
+  cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+  $('#descartarRecorte').addEventListener('click', () => { E().recorte = null; pintaPortada(); });
+  $('#usarPortada').addEventListener('click', subirPortada);
+  dibujarRecorte();
+}
+async function subirPortada() {
+  const e = E(), cv = $('#lienzo'), btn = $('#usarPortada'); if (!e || !cv) return;
+  btn.disabled = true; btn.textContent = 'Subiendo portada…';
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.86));
+  try {
+    if (!blob) throw new Error('No se pudo armar la imagen.');
+    if (blob.size > 5 * MB) throw new Error('La portada pasa de 5 MB.');
+    const liga = await pedirLiga('portada', 'image/jpeg', blob.size);
+    if (!liga) return;
+    const file = await ponerArchivo(liga, blob, 'image/jpeg').promesa;
+    if (E() !== e) return;
+    if (e.portadaUrl) URL.revokeObjectURL(e.portadaUrl);
+    e.portadaUrl = URL.createObjectURL(blob); e.v.poster = 'https://static.wixstatic.com/media/' + String(file.id || file._id); e.recorte = null;
+    quitarError('poster'); marcarCambio(); pintaPortada(); toast('Portada lista. Guarda la rutina para que se quede.');
+  } catch (err) {
+    if (E() !== e) return;
+    toast((err && err.message) || 'No se pudo subir la portada.'); btn.disabled = false; btn.textContent = 'Usar esta portada';
+  }
+}
+
+// ---- 3.3 bloques (a mano)
+function pintaBloques() {
+  const e = E(), ul = $('#bloques'); if (!ul) return;
+  const hayVideo = !!(e.local && e.local.dur);
+  ul.innerHTML = e.bloques.map((b, i) => `<li class="bloque" data-i="${i}">
+    <input class="t" aria-label="Tiempo del bloque ${i + 1}" value="${esc(b.t)}" inputmode="decimal" placeholder="m:ss" ${i === 0 ? 'disabled' : ''}>
+    <input class="nombre" aria-label="Nombre del bloque ${i + 1}" value="${esc(b.nombre)}" maxlength="${TOPES.bloque}" placeholder="Core, Glúteo, Estiramiento…">
+    <span class="mini">${hayVideo && i > 0 ? '<button type="button" data-marcar title="Toma el segundo del video">Marcar aquí</button>' : ''}${hayVideo ? '<button type="button" data-ir title="Lleva el video a este bloque">Ir</button>' : ''}${i > 0 ? '<button type="button" data-quitar aria-label="Quitar bloque">Quitar</button>' : ''}</span>
+    <span class="err" hidden></span></li>`).join('');
+  ul.querySelectorAll('.bloque').forEach(li => {
+    const i = +li.dataset.i, b = () => E().bloques[i];
+    $('.t', li).addEventListener('input', ev => { b().t = ev.target.value; validarBloquesUI(); marcarCambio(); });
+    $('.t', li).addEventListener('change', () => ordenarBloques());
+    $('.nombre', li).addEventListener('input', ev => { b().nombre = ev.target.value; validarBloquesUI(); marcarCambio(); });
+    const mk = $('[data-marcar]', li); if (mk) mk.addEventListener('click', () => { const pv = $('#prev'); if (!pv) return; b().t = mmss(pv.currentTime); ordenarBloques(); marcarCambio(); });
+    const ir = $('[data-ir]', li); if (ir) ir.addEventListener('click', () => { const pv = $('#prev'), t = leerT(b().t); if (pv && t != null) { pv.currentTime = t; pv.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+    const q = $('[data-quitar]', li); if (q) q.addEventListener('click', () => { E().bloques.splice(i, 1); pintaBloques(); marcarCambio(); });
+  });
+  validarBloquesUI();
+}
+function agregarBloque(b) {
+  const e = E(), pv = $('#prev'), ult = e.bloques.reduce((m, x) => Math.max(m, leerT(x.t) ?? 0), 0);
+  const t = b ? b.t : mmss(pv && e.local && e.local.dur && pv.currentTime > ult ? pv.currentTime : ult + 60);
+  if (e.bloques.length >= TOPES.bloques) return toast(`El máximo es ${TOPES.bloques} bloques.`);
+  e.bloques.push({ t, nombre: b ? b.nombre : '' });
+  ordenarBloques(); marcarCambio();
+  const ins = $app.querySelectorAll('.bloque .nombre'), nuevo = [...ins].find(x => !x.value); if (nuevo) nuevo.focus();
+}
+function ordenarBloques() {
+  const e = E(), [primero, ...resto] = e.bloques;
+  resto.sort((a, b) => (leerT(a.t) ?? Infinity) - (leerT(b.t) ?? Infinity));
+  e.bloques = [primero, ...resto]; pintaBloques();
+}
+/** Las mismas reglas que el servidor: m:ss, primero en 0:00, crecientes, nombre de 1 a 40 y dentro de la duración. */
+function revisarBloques() {
+  const e = E(), min = +e.v.minutos || 0, dur = e.local && e.local.dur;
+  const tope = dur ? Math.ceil(dur) : min ? min * 60 + 60 : null, errs = [];
+  let previo = -1, buenos = 0;
+  e.bloques.forEach((b, i) => {
+    const t = leerT(b.t), n = limpio(b.nombre);
+    let m = '';
+    if (t == null) m = 'Escribe el tiempo como m:ss (por ejemplo 5:30).';
+    else if (i === 0 && t !== 0) m = 'El primer bloque empieza en 0:00.';
+    else if (t <= previo) m = 'Tiene que ir después del bloque anterior.';
+    else if (tope != null && t >= tope) m = dur ? `Pasa de lo que dura el video (${mmss(dur)}).` : `Pasa de los ${min} minutos.`;
+    else if (!n) m = 'Falta el nombre.';
+    else if (n.length > TOPES.bloque) m = `El nombre pasa de ${TOPES.bloque} letras.`;
+    if (t != null) previo = Math.max(previo, t);
+    if (!m) buenos++;
+    errs.push(m);
+  });
+  return { errs, buenos, ok: errs.every(x => !x) };
+}
+function validarBloquesUI() {
+  const r = revisarBloques();
+  $app.querySelectorAll('.bloque').forEach((li, i) => { const er = $('.err', li); er.textContent = r.errs[i] || ''; er.hidden = !r.errs[i]; li.classList.toggle('mal', !!r.errs[i]); });
+  const e = E(), ult = e.bloques[e.bloques.length - 1], d = $('#despedida');
+  if (d) d.hidden = e.bloques.length < 2 || /despedida|cierre/i.test(String(ult && ult.nombre || ''));
+  $('#errBloques').hidden = true;
+  return r;
+}
+/** Los bloques como los guarda el CMS («m:ss Nombre» por renglón). `soloBuenos`: el borrador automático manda solo los que ya
+ *  pasan (a media edición, uno incompleto no debe impedir guardar el video recién subido). */
+function textoBloques(soloBuenos = false) {
+  const r = revisarBloques();
+  return E().bloques.filter((b, i) => soloBuenos ? !r.errs[i] : leerT(b.t) != null || limpio(b.nombre)).map(b => `${mmss(leerT(b.t) ?? 0)} ${limpio(b.nombre)}`).join('\n');
+}
+
+// ---- 3.5 publicar
+function faltaLocal() {
+  const e = E(), v = e.v, f = [];
+  if (e.subida) f.push('que termine de subir el video');
+  else if (!v.fileId) f.push(FALTA.video);
+  else if (!e.archivo || e.archivo.estado === 'PENDING' || !e.archivo.estado) f.push(FALTA['video-procesando']);
+  else if (e.archivo.estado === 'FAILED') f.push(FALTA['video-fallo']);
+  else if (e.archivo.estado === 'NO_EXISTE') f.push(FALTA['video-no-existe']);
+  else if (e.archivo.privado === false) f.push(FALTA['video-publico']);
+  if (!v.poster) f.push(FALTA.portada);
+  if (!limpio(v.titulo)) f.push(FALTA.titulo);
+  if (!(+v.minutos >= 1)) f.push(FALTA.minutos);
+  const r = revisarBloques(); if (!r.ok || r.buenos < 2) f.push(FALTA.bloques);
+  return f;
+}
+function pintaPublicar() {
+  const e = E(), caja = $('#publicar'); if (!e || !caja) return;
+  const f = faltaLocal(), listo = !f.length, pub = e.estado === 'publicado', prog = e.estado === 'programado';
+  const fechaProg = prog && /^\d{4}-\d{2}-\d{2}/.test(e.v.publicarDesde) ? e.v.publicarDesde.slice(0, 10) : '';
+  $('#estadoEd').textContent = estadoTxt({ estado: e.estado, publicarDesde: e.v.publicarDesde })[1];
+  caja.innerHTML = `${listo ? `<span class="ok">${ICON.palomita}Lista para publicar</span>` : `<p class="texto">Para publicar falta:</p><ul class="falta">${f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}
+    ${e.error ? `<p class="error" role="alert">${esc(e.error)}</p>` : ''}
+    <div class="botones">
+      <button class="btn sec" type="button" id="guardar">${pub || prog ? 'Guardar cambios' : 'Guardar borrador'}</button>
+      ${pub ? '' : `<button class="btn acento" type="button" id="publicarYa" ${listo ? '' : 'disabled'}>Publicar ahora</button>`}
+    </div>
+    <div class="programar"><div class="campo"><label for="fechaProg">${prog ? 'Programada para' : 'Programar para'}</label><input type="date" id="fechaProg" value="${esc(e.fechaProg || fechaProg)}" min="${esc((S.lista && S.lista.hoy) || '')}"></div>
+      <button class="btn sec chico" type="button" id="programar" ${listo ? '' : 'disabled'}>Programar</button></div>
+    ${pub || prog ? '<button class="enlace" type="button" id="despublicar">Quitar de la biblioteca (vuelve a borrador)</button>' : ''}`;
+  $('#fechaProg').addEventListener('input', ev => { e.fechaProg = ev.target.value; });
+  $('#guardar').addEventListener('click', () => guardar('guardar'));
+  const py = $('#publicarYa'); if (py) py.addEventListener('click', () => guardar('publicar'));
+  $('#programar').addEventListener('click', () => {
+    const d = $('#fechaProg').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('Elige la fecha.');
+    // Ya publicada: programarla la ESCONDE hasta esa fecha (revisión 13-dic: antes salía sin preguntar).
+    if (pub && d > ((S.lista && S.lista.hoy) || '') && !confirm(`Las clientas dejarán de verla hasta el ${diaTxt(d)}. ¿Seguro?`)) return;
+    guardar('programar', d);
+  });
+  const dp = $('#despublicar'); if (dp) dp.addEventListener('click', () => { if (confirm('Las clientas dejarán de verla. ¿Quitarla de la biblioteca?')) guardar('despublicar'); });
+}
+/** modo: guardar (deja la publicación como está) · publicar · programar · despublicar · auto (borrador al terminar la subida). */
+async function guardar(modo, fecha) {
+  const e = E(); if (!e) return;
+  // Un guardado automático que llega mientras otro va en camino NO se pierde: corre al terminar ese (revisión 13-dic).
+  if (e.guardando) { if (modo === 'auto') e.autoPendiente = true; else toast('Guardando…'); return; }
+  const v = e.v, rev = e.rev;
+  // El automático de una rutina en borrador la deja en borrador; el de una publicada (cambio de video) no toca la publicación.
+  const pub = modo === 'publicar' || modo === 'programar' ? true : modo === 'despublicar' ? false : modo === 'auto' && e.estado === 'borrador' ? false : v.publicado;
+  const nuevoListo = e.nuevo && e.nuevo.estado === 'READY' && e.nuevo.privado !== false ? e.nuevo : null;
+  const desde = modo === 'publicar' ? '' : modo === 'programar' ? fecha : v.publicarDesde;
+  const video = { num: e.num == null ? '' : e.num, titulo: limpio(v.titulo), minutos: v.minutos === '' ? null : +v.minutos, enfoque: limpio(v.enfoque), nivel: v.nivel,
+    descripcion: limpio(v.descripcion), intensidad: v.intensidad || null, grupos: [...v.grupos], tipo: v.tipo || null, equipo: limpio(v.equipo), coach: limpio(v.coach),
+    disciplina: limpio(v.disciplina), bloques: textoBloques(modo === 'auto'), fileId: (nuevoListo ? nuevoListo.fileId : v.fileId) || null, poster: v.poster || null, publicado: pub, publicarDesde: desde || null,
+    orden: v.orden === '' ? null : v.orden };
+  e.guardando = true; e.error = null;
+  const btns = $app.querySelectorAll('#publicar .btn'); btns.forEach(b => { b.disabled = true; });
+  const b = await api('conmigoAdminGuardar', { video });
+  e.guardando = false;
+  if (b.sesion || E() !== e) return;
+  const otraVez = () => { if (e.autoPendiente && E() === e) { e.autoPendiente = false; guardar('auto'); } };
+  if (b.ok) {
+    e.num = b.num; e.estado = b.estado; v.publicado = pub; v.publicarDesde = desde || ''; if (v.orden === '' && b.video) v.orden = b.video.orden;
+    if (nuevoListo && e.nuevo === nuevoListo) { v.fileId = nuevoListo.fileId; e.archivo = { estado: 'READY', privado: nuevoListo.privado }; e.nuevo = null; pintaVideo(); }
+    // Solo queda «sin cambios» si nada cambió mientras iba el guardado (lo que se tecleó o el video que terminó de subir).
+    if (e.rev === rev) e.cambios = false;
+    toast(modo === 'auto' ? `Guardada como borrador (Rutina ${b.num}).` : modo === 'publicar' ? 'Publicada. Las clientas la ven en un minuto.'
+      : modo === 'programar' ? `Programada para el ${diaTxt(fecha)}.` : modo === 'despublicar' ? 'Quitada de la biblioteca.' : 'Guardado.');
+    pintaCabecera(); pintaPublicar(); pintaReto();
+    cargarLista({ pintar: false });
+    return otraVez();
+  }
+  if (b.error === 'campo') { e.error = (modo === 'auto' ? 'No se guardó solo: ' : '') + (b.msj || 'Revisa la ficha.'); pintaPublicar(); if (modo !== 'auto') ponerError(b.campo, b.msj || 'Revisa la ficha.'); return otraVez(); }
+  if (b.error === 'no-listo') {
+    const falta = b.falta || [], deVideo = falta.some(x => /^video/.test(x));
+    e.error = (modo === 'publicar' || modo === 'programar' ? 'Wix todavía no la deja publicar. Falta: ' : 'No se guardó. Falta: ') + falta.map(x => FALTA[x] || x).join(', ') + '.';
+    if (nuevoListo && deVideo && e.nuevo === nuevoListo) {          // el video nuevo todavía no pasa: se sigue esperando
+      nuevoListo.estado = falta.includes('video-no-existe') ? 'NO_EXISTE' : falta.includes('video-fallo') ? 'FAILED' : 'PENDING';
+      pintaVideo(); revisarArchivo(true);
+    } else if (falta.includes('video-procesando')) { e.archivo = { estado: 'PENDING', privado: null }; pintaVideo(); revisarArchivo(true); }
+    else if (falta.includes('video-no-existe')) { e.archivo = { estado: 'NO_EXISTE', privado: null }; pintaVideo(); }
+    pintaPublicar(); return otraVez();
+  }
+  e.error = msjDe(b); pintaPublicar(); otraVez();
+}
+
+// ---- día del reto
+function pintaReto() {
+  const e = E(), caja = $('#reto'); if (!e || !caja) return;
+  const cal = (S.lista && S.lista.calendario) || [], vs = (S.lista && S.lista.videos) || [], hoy = (S.lista && S.lista.hoy) || '';
+  const tit = n => { const x = vs.find(v => v.num === n); return x && x.titulo ? ` «${x.titulo}»` : ''; };
+  const suyos = cal.filter(c => e.num != null && c.num === e.num);
+  caja.innerHTML = `${!cal.length ? '<p class="texto">No hay calendario del reto.</p>' : e.num == null ? '<p class="texto">Guarda la rutina primero (como borrador) para ponerla en un día del reto.</p>'
+    : `<p class="texto">${suyos.length ? 'Está en: ' + suyos.map(c => esc(diaTxt(c.fecha))).join(', ') + '.' : 'No está en ningún día del reto.'} Opcional.</p>
+      <div class="programar"><div class="campo"><label for="diaReto">Cambiar un día</label><select id="diaReto"><option value="">Elige un día…</option>
+        ${cal.filter(c => c.fecha >= hoy || c.num === e.num).map(c => `<option value="${esc(c.fecha)}">${esc(diaTxt(c.fecha))} · ${c.num == null ? 'libre' : c.num === e.num ? 'ya es esta' : 'Rutina ' + esc(c.num) + esc(tit(c.num))}</option>`).join('')}</select></div>
+        <button class="btn sec chico" type="button" id="ponerDia">Poner esta</button></div>
+      ${suyos.length ? `<div class="botones">${suyos.map(c => `<button class="btn sec chico" type="button" data-quitar-dia="${esc(c.fecha)}">Quitar del ${esc(diaTxt(c.fecha))}</button>`).join('')}</div>` : ''}`}`;
+  const pd = $('#ponerDia');
+  if (pd) pd.addEventListener('click', async () => {
+    const fecha = $('#diaReto').value; if (!fecha) return toast('Elige un día.');
+    const c = cal.find(x => x.fecha === fecha);
+    if (c && c.num === e.num) return toast('Ese día ya tiene esta rutina.');
+    if (c && c.num != null && !confirm(`El día ${diaTxt(fecha)} tenía la Rutina ${c.num}${tit(c.num)}; ¿la cambio?`)) return;
+    await cambiarDia(fecha, e.num);
+  });
+  caja.querySelectorAll('[data-quitar-dia]').forEach(b => b.addEventListener('click', async () => {
+    const fecha = b.dataset.quitarDia;
+    if (!confirm(`¿Quitar la rutina del ${diaTxt(fecha)}? El día sigue en el reto como «Próximamente» hasta que le pongas otra.`)) return;
+    await cambiarDia(fecha, null);
+  }));
+}
+async function cambiarDia(fecha, num) {
+  const b = await api('conmigoAdminDia', { fecha, num });
+  if (b.sesion) return;
+  if (!b.ok) return toast(msjDe(b));
+  const cal = S.lista.calendario, i = cal.findIndex(c => c.fecha === fecha);
+  if (i >= 0) cal[i].num = num; else if (num != null) cal.push({ fecha, num });   // quitar deja el día, «libre»
+  cal.sort((a, b2) => a.fecha.localeCompare(b2.fecha));
+  toast(num == null ? `Se quitó del ${diaTxt(fecha)}.` : `Listo: el ${diaTxt(fecha)} toca la Rutina ${num}.`);
+  pintaReto();
+}
+
+// ------------------------------------------------------------------ arranque
+S.token = leerToken();
+if (S.token) cargarLista(); else entrar();
+</script>
+</body>
+</html>

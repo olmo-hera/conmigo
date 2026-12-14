@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a8SJQkLhVYpf1XuwW+qXhmMhD5iQn0KezjX6U0hdVdI=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OY44mhM9mz+du+qi1dMJX9UPTOO/4p5iojfqM4t9rDM=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -261,6 +261,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .cierre{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:10px;text-align:center}
 .cierre svg{width:40px;height:auto;fill:var(--salvia)}
 .cierre p{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--carbon)}
+.cierre .equipo{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 /* antes de empezar */
 .hero{position:relative;margin:-10px -20px 0;aspect-ratio:4/3;max-height:62dvh;overflow:hidden;background:var(--carbon)}
 @media (min-width:640px){.hero{margin:0;aspect-ratio:16/9;border-radius:2px}}
@@ -552,7 +553,7 @@ const lsLeer = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k) 
 const lsGuardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const guardar = (pase, dias) => lsGuardar(LLAVE, { pase, exp: Date.now() + dias * 864e5 });
 const leer = () => { const v = lsLeer(LLAVE, null); return v && v.pase && v.exp > Date.now() ? v.pase : null; };
-const olvidar = () => { try { localStorage.removeItem(LLAVE); } catch (_) {} S.pase = null; };
+const olvidar = () => { try { localStorage.removeItem(LLAVE); } catch (_) {} S.pase = null; S.admin = false; };
 /** Dónde se quedó en cada video: { num: { t, d, at } } (máx. 40, el más viejo sale). */
 const posDe = num => (lsLeer(LLAVE_POS, {})[num] || null);
 function guardarPos(num, t, d) {
@@ -673,7 +674,7 @@ async function cargar() {
   const b = await api('conmigoInicio', { pase: S.pase, pantalla: PANTALLA });
   if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso">${esc(msj(b))}</div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => $('otra').addEventListener('click', cargar)); }
   Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 },
-    hoy: b.hoy || '', favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0 });
+    hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0 });
   inicio();
 }
 function fechaCorta(ymd) { const d = diaDe(ymd); return `${d.sem} ${d.n} de ${d.mes}`; }
@@ -758,7 +759,7 @@ function retoCard() {
 /** «Próximamente» al final de la biblioteca: las próximas 4 rutinas del calendario que aún no están publicadas (Olmo: «en gris»). */
 function porRevelar() {
   const pub = new Set(S.videos.map(v => v.num)), vistos = new Set();
-  const ds = retoDias().filter(d => !pub.has(d.num) && d.fecha >= S.hoy && !vistos.has(d.num) && vistos.add(d.num));
+  const ds = retoDias().filter(d => !pub.has(d.num) && d.fecha >= S.hoy && !vistos.has(d.num ?? d.fecha) && vistos.add(d.num ?? d.fecha));   // un día sin rutina (num null) cuenta solo
   if (!ds.length) return '';
   const mas = ds.length - 4;
   return `<div class="seccion"><span class="rotulo">próximamente</span></div><div class="grilla-gris">${ds.slice(0, 4).map(d => {
@@ -842,7 +843,7 @@ function inicio({ arriba = true } = {}) {
     <div class="pestanas" role="group" aria-label="Tipo de rutina">${tabs.map(([v, t]) => `<button class="pestana" data-vista="${v}" aria-pressed="${f.vista === v}">${t}</button>`).join('')}</div>
     <div class="barra-filtros"><button class="filtrar" id="filtrar">${ICON.filtros}Filtrar</button>${extra.map(([k, t]) => `<button class="etq" data-quitar="${k}" aria-label="Quitar ${esc(t)}">${esc(t)}${ICON.cerrar}</button>`).join('')}<span class="cuenta">${lista.length} ${lista.length === 1 ? 'rutina' : 'rutinas'}</span></div>
     ${lista.length ? `<div class="grilla">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>${f.vista === 'todas' && !extra.length ? porRevelar() : ''}` : `<div class="vacio"><p>${!S.videos.length ? 'Las primeras rutinas llegan en diciembre.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`}
-    <div class="cierre">${CURVA}${loto('')}<p>Nos vemos en el mat, donde estés.</p><span class="texto">Cada semana llegan rutinas nuevas.</span></div>`, () => {
+    <div class="cierre">${CURVA}${loto('')}<p>Nos vemos en el mat, donde estés.</p><span class="texto">Cada semana llegan rutinas nuevas.</span>${S.admin && PANTALLA !== 'tele' ? '<a class="equipo" href="subir/">Subir videos</a>' : ''}</div>`, () => {
     $app.querySelectorAll('#slides [data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
     animarSlides(); cargarHorarios();
     { const fila = $('dias'), h = fila && (fila.querySelector('.rdia.hoy') || [...fila.children].find(x => x.dataset.fecha > S.hoy) || fila.lastElementChild); if (h) fila.scrollLeft += h.getBoundingClientRect().left - fila.getBoundingClientRect().left - 18; }
