@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LOaYoGDSt0B2pAmDgloRnQlYSrQSTdqzQqzl2BYg2c0=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iw+q6IUKp7vlt5bvCR50hPBussaTz3lLFVlZUoovLqM=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -506,6 +506,94 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .hoja.salud-hoja{border-radius:18px 18px 0 0}
 .salud-t{font-size:30px;margin:2px 0 12px}
 .salud-x{font-size:15px;line-height:1.55;color:var(--tinta)}
+/* ── Racha (Olmo 20-dic): la tarjeta se toca y abre la hoja «Tu racha» (lugar en el ranking, protector, mejor racha y, si se
+   cortó, cuándo y por qué). Regla del acento: nada nuevo en terracota; en la hoja solo la cifra grande. En la tele no cambia. */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.semanita span{font-size:11px}
+.resumen.uno>.racha-btn{width:100%;text-align:left;background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:16px 18px 0;display:flex;flex-direction:column;transition:transform .14s ease-out,box-shadow .2s}
+.racha-btn:active{transform:scale(.985)}
+.racha-btn:focus-visible,.cerrar-hoja:focus-visible,.racha-hoja .btn:focus-visible{outline:2px solid var(--carbon);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.racha-btn:hover{box-shadow:0 1px 2px rgba(66,73,73,.08),0 12px 30px rgba(66,73,73,.12)}}
+.racha-arriba{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px}
+.racha-izq{display:flex;flex-direction:column;gap:10px;min-width:0}
+.racha-btn .semanita{flex:0 1 210px}
+.racha-pie{display:flex;align-items:center;gap:12px;border-top:1px solid var(--lino);padding:10px 0 12px;min-height:44px;font-size:13px;color:var(--gris)}
+.racha-pie .num{font-size:15px;color:var(--carbon);letter-spacing:-.01em}
+.racha-pie .ver{margin-left:auto;color:var(--carbon);white-space:nowrap}
+.corte-t{display:block;font:500 21px/1.2 var(--serif);color:var(--carbon);white-space:normal}
+.corte-t .num{font-size:19px;letter-spacing:-.02em}
+.corte-m{display:block;font-size:14px;line-height:1.45;color:var(--gris)}
+.corte-s{display:block;font-size:14px;line-height:1.45;color:var(--carbon)}
+.racha-nota{display:block;font-size:13px;line-height:1.45;color:var(--gris);padding:0 0 12px;margin-top:-4px}
+/* hoja: mismo patrón que la del aviso de salud (abajo en celular), centrada en compu */
+.hoja.racha-hoja{display:flex;flex-direction:column;gap:12px;padding-top:8px;overscroll-behavior:contain;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.racha-hoja:focus{outline:0}
+.racha-hoja .agarre{touch-action:none;position:sticky;top:-8px;z-index:2;background:var(--marfil);margin:-8px -20px 0;padding:8px 20px 6px}   /* el asa y «Cerrar» siempre a la vista */
+.racha-hoja .asa{margin-bottom:8px}
+.racha-hoja .hoja-cab{align-items:center;margin:0}
+.racha-hoja .salud-t{margin:0}
+.cerrar-hoja{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--carbon);background:#fff;box-shadow:var(--sombra);margin-right:-4px;flex:none}
+.racha-hoja .tarjeta{display:flex;flex-direction:column;gap:10px}
+.racha-hoja .tarjeta>.rotulo{margin-bottom:0}
+.racha-hoja .btn{margin-top:4px}
+.racha-hoja .texto{font-size:15px;line-height:1.5}
+.rh-cifra .cifra{gap:8px}.rh-cifra .cifra strong{font-size:64px}
+.rh-lugar .cifra{gap:8px}
+.rh-cifra .cifra.carbon strong,.rh-lugar .cifra strong{color:var(--carbon)}
+.rh-lugar .cifra strong{font-size:44px}
+.rh-sub{font-size:15px;line-height:1.5;color:var(--tinta)}
+.rh-semana{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:2px}
+.rh-semana li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--gris)}
+.rh-semana i{width:28px;height:28px;border-radius:50%;border:1px solid var(--linea-fuerte)}
+.rh-semana .si i{background:var(--carbon);border-color:var(--carbon)}
+.rh-semana .hoy i{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--carbon)}
+.rh-semana .hoy b{color:var(--carbon)}
+.rh-semana b{font-weight:400}
+.rh-semana .fut i{border-style:dashed;opacity:.6}
+.rh-leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--gris)}
+.rh-leyenda span{display:inline-flex;align-items:center;gap:6px}
+.rh-leyenda i{width:10px;height:10px;border-radius:50%;border:1px solid var(--linea-fuerte)}
+.rh-leyenda i.si{background:var(--carbon);border-color:var(--carbon)}
+.rh-leyenda i.hoy{border-color:transparent;box-shadow:0 0 0 1.5px var(--carbon)}
+.ranking{list-style:none;margin:0 -8px}
+.ranking li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--lino);font-size:15px;color:var(--tinta);border-radius:10px}
+.ranking li:last-child{border-bottom:0}
+.ranking .num{font-weight:600;color:var(--carbon);font-size:15px}
+.ranking .d{font-family:var(--num);font-weight:500;color:var(--carbon);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ranking .d small{font:italic 15px var(--serif);color:var(--gris);margin-left:3px}
+.ranking li.yo{background:var(--lino);border-bottom-color:transparent;color:var(--carbon)}
+.ranking li.yo .d small,.ranking li.yo em{color:var(--carbon)}
+.ranking em{font-style:normal;font-size:13px}
+.ranking li.salto{display:block;text-align:center;padding:2px 0;color:var(--gris);border:0;letter-spacing:.3em}
+.ranking-cargando{font-size:14px;color:var(--gris)}
+.rh-nota{font-size:13px;line-height:1.5;color:var(--gris)}
+.iso-h{display:inline-block;width:16px;height:24px;fill:var(--carbon);flex:none}
+.rh-prot p{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--tinta)}
+.rh-prot p+p{margin-top:-2px}
+.rh-filas{list-style:none}
+.rh-filas li{padding:10px 0;border-bottom:1px solid var(--lino);font-size:15px;line-height:1.5;color:var(--tinta)}
+.rh-filas li:first-child{padding-top:2px}
+.rh-filas li:last-child{border-bottom:0;padding-bottom:2px}
+.rh-filas .num{font-size:16px;color:var(--carbon)}
+.rh-reglas{list-style:none}
+.rh-reglas li{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--lino)}
+.rh-reglas li:first-child{padding-top:2px}
+.rh-reglas li:last-child{border-bottom:0;padding-bottom:2px}
+.rh-reglas .ico{display:grid;place-items:start center;padding-top:2px;color:var(--carbon)}
+.rh-reglas .ico svg.i{width:18px;height:18px}
+.rh-reglas b{display:block;font-weight:400;font-size:15px;line-height:1.4;color:var(--carbon)}
+.rh-reglas span:not(.ico){display:block;font-size:13.5px;line-height:1.5;color:var(--gris);margin-top:2px}
+/* salida por el mismo camino que la entrada (abajo en celular; en compu se desvanece) */
+.velo.sale{opacity:0;transition:opacity .24s ease}
+.hoja.racha-hoja.sale{transform:translateY(100%);transition:transform .26s cubic-bezier(.4,0,.9,.6)}
+.hoja.racha-hoja.arrastre{transition:none}
+@keyframes centra{from{opacity:0;transform:translate(-50%,-46%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (min-width:768px){
+  .hoja.racha-hoja{left:50%;right:auto;top:50%;bottom:auto;width:min(540px,calc(100vw - 48px));max-height:min(88dvh,800px);margin:0;border-radius:18px;padding:14px 24px 24px;transform:translate(-50%,-50%);animation:centra .3s cubic-bezier(.2,.8,.2,1)}
+  .hoja.racha-hoja .asa{display:none}
+  .racha-hoja .agarre{top:-14px;margin:-14px -24px 0;padding:14px 24px 6px;touch-action:auto}
+  .hoja.racha-hoja.sale{opacity:0;transform:translate(-50%,-48%) scale(.98);transition:opacity .2s ease,transform .2s ease}
+}
 </style>
 </head>
 <body>
@@ -538,7 +626,7 @@ const ICON = {
   atras10: ic('<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M6.6 3.6 7.1 7l3.4-.5"/>'), adelante10: ic('<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17.4 3.6 16.9 7l-3.4-.5"/>'),
   completa: ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), achicar: ic('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'), palomita: ic('<path d="M5 12.5 9.5 17 19 7.5"/>'),
   filtros: ic('<path d="M4 7h16M7 12h10M10 17h4"/>'), flecha: ic('<path d="M5 12h14M13 6l6 6-6 6"/>'), regreso: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
-  cerrar: ic('<path d="M7 7l10 10M17 7 7 17"/>'), tele: ic('<path d="M5 17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-1"/><path d="M12 15l5 6H7z"/>') };
+  cerrar: ic('<path d="M7 7l10 10M17 7 7 17"/>'), reloj: ic('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>'), tele: ic('<path d="M5 17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-1"/><path d="M12 15l5 6H7z"/>') };
 const ERRORES = {
   verificacion: 'El correo o los 4 dígitos no coinciden. Usa el correo con el que compraste tu membresía y los 4 últimos dígitos de tu celular.',
   agotado: 'Ya hubo varios intentos hoy. Escríbele a recepción por WhatsApp y te ayudamos.',
@@ -552,7 +640,9 @@ const SIN_MEMBRESIA = {
 // Recepción por WhatsApp (14-dic): la frase se vuelve liga a wa.me con un mensaje ya escrito según el caso.
 const waUrl = t => `https://wa.me/523338063361?text=${encodeURIComponent(t)}`;
 const WA_ENTRAR = 'Hola, no puedo entrar a Hera Conmigo';
-const WA_TEXTO = new Map([[ERRORES.agotado, WA_ENTRAR], [SIN_MEMBRESIA.paquete, 'Hola, tengo un paquete y quiero saber cómo pasarme a una membresía para tener Hera Conmigo']]);
+const RANKING_OCULTAR = '¿Prefieres no salir en el ranking? Escríbele a recepción por WhatsApp. Puede tardar unas horas en quitarse.';
+const WA_TEXTO = new Map([[ERRORES.agotado, WA_ENTRAR], [SIN_MEMBRESIA.paquete, 'Hola, tengo un paquete y quiero saber cómo pasarme a una membresía para tener Hera Conmigo'],
+  [RANKING_OCULTAR, 'Hola, prefiero no salir en el ranking de rachas de Hera']]);
 const RE_WA = /(?:Escríbele|Pregúntale) a recepción por WhatsApp/;
 /** Pone un mensaje como texto; si menciona a recepción por WhatsApp, esa frase va como liga (con DOM, sin innerHTML). */
 function ponTexto(el, t) {
@@ -618,6 +708,7 @@ function sinPase(b) {
 }
 let actual = null, toastT = null;
 function pinta(html, alPintar, { arriba = true, sala = false } = {}) {
+  if (cerrarRacha) cerrarRacha(true);   // la hoja «Tu racha» no se queda abierta sobre otra vista
   document.body.classList.toggle('sala', sala);
   $app.innerHTML = `<section class="vista">${html}</section>`; if (arriba) window.scrollTo(0, 0);
   $salir.hidden = !S.pase || sala;
@@ -792,12 +883,199 @@ function porRevelar() {
       <div class="nombre">${esc(dl.charAt(0).toUpperCase() + dl.slice(1))} <span class="num">${f.n}</span></div><div class="ficha"><span>Próximamente · día ${d.dia} del reto</span></div></div>`;
   }).join('')}</div>${mas > 0 ? `<p class="mas-revelar">Y ${mas} ${mas === 1 ? 'rutina más' : 'rutinas más'} en diciembre.</p>` : ''}`;
 }
-/** «Tu racha en Hera» a lo ancho: el número y la semana en una fila. */
+/** «Tu racha en Hera» a lo ancho: el número y la semana en una fila. Fuera de la tele, toda la tarjeta es un botón que abre
+ *  la hoja «Tu racha» (Olmo 20-dic) y lleva abajo el lugar en el ranking; si la racha se cortó, dice cuándo y por qué. */
+const LETRA_SEM = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const semanitaHtml = r => (r.semana || []).length === 7 ? `<span class="semanita" role="img" aria-label="Días que te moviste esta semana: ${r.semana.filter(d => d.si).length}">${r.semana.map((d, i) => `<span class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i></i>${LETRA_SEM[i]}</span>`).join('')}</span>` : '';
 function rachaCard() {
   const r = S.racha; if (!r) return '';
-  const LETRA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-  return `<div class="resumen uno"><div><div><span class="rotulo">Tu racha en Hera</span><div class="fila"><strong class="grande" id="cifraRacha" data-n="${r.dias}">${r.dias}</strong><span class="unidad">${r.dias === 1 ? 'día' : 'días'}</span></div></div>
-    ${(r.semana || []).length === 7 ? `<div class="semanita" role="img" aria-label="Días que te moviste esta semana: ${r.semana.filter(d => d.si).length}">${r.semana.map((d, i) => `<span class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i></i>${LETRA[i]}</span>`).join('')}</div>` : ''}</div></div>`;
+  const numero = `<strong class="grande" id="cifraRacha" data-n="${+r.dias || 0}">${+r.dias || 0}</strong><span class="unidad">${r.dias === 1 ? 'día' : 'días'}</span>`;
+  if (PANTALLA === 'tele') return `<div class="resumen uno"><div><div><span class="rotulo">Tu racha en Hera</span><div class="fila">${numero}</div></div>${semanitaHtml(r)}</div></div>`;
+  const cifra = `<span class="fila">${numero}</span>`;
+  const lugar = lugarDe(r), corte = corteVisible(r);
+  const pie = `<span class="racha-pie">${lugar ? `<span>Lugar <b class="num">${lugar.lugar}</b> de ${lugar.de}</span>` : ''}<span class="ver">Ver detalle <span aria-hidden="true">›</span></span></span>`;
+  const btn = cuerpo => `<div class="resumen uno"><button class="racha-btn" id="rachaBtn" type="button" aria-haspopup="dialog">${cuerpo}${pie}</button></div>`;
+  if (corte && !(r.dias > 0)) {
+    return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>
+      <span class="corte-t">Tu racha de <span class="num">${corte.dias}</span> días se cortó el ${esc(diaLargo(corte.fecha))}</span>
+      <span class="corte-m">${esc(mayuscula(motivoCorte(corte)))}.</span><span class="corte-s">Hoy empieza otra: un video ya cuenta.</span></span></span>`);
+  }
+  const nota = corte ? `<span class="racha-nota">Tu racha de ${corte.dias} días se cortó el ${esc(diaLargo(corte.fecha))}: ${esc(motivoCorte(corte))}. Ya vas por la nueva.</span>` : '';
+  return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>${cifra}</span>${semanitaHtml(r)}</span>${nota}`);
+}
+
+// ------------------------------------------------------------------ hoja «Tu racha» (Olmo 20-dic)
+// Lo que manda conmigoInicio en `racha` (docs/RACHAS.md): lugar {lugar, de, faltan}, mejor {dias, hasta} y corte {fecha, motivo,
+// dias, clase?, desde?}. Cada uno puede venir null (Wix o el ranking fallaron): ese bloque no sale y lo demás sí.
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const esYmd = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''));
+const entero = (x, min = 0) => Number.isInteger(x) && x >= min;
+const ddTxt = n => `${n} ${n === 1 ? 'día' : 'días'}`;
+const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const diaMes = ymd => { const d = diaDe(ymd); return `${d.n} de ${d.mes}`; };                          // «20 de noviembre»
+const diaMesCorto = ymd => { const d = new Date(ymd + 'T18:00:00Z'); return `${d.getUTCDate()} ${MESES_CORTOS[d.getUTCMonth()]}`; };   // «9 dic»
+const lugarDe = r => { const l = r && r.lugar; return l && entero(l.lugar, 1) && entero(l.de, 1) && l.de >= l.lugar ? l : null; };
+const mejorDe = r => { const m = r && r.mejor; return m && entero(m.dias, 1) && m.dias > (+r.dias || 0) && esYmd(m.hasta) ? m : null; };
+const corteDe = r => { const c = r && r.corte; return c && esYmd(c.fecha) && ['falta', 'hueco'].includes(c.motivo) && entero(c.dias, 2) ? c : null; };
+/** El corte sale en la tarjeta solo si la racha de hoy todavía no alcanza la que se perdió. */
+const corteVisible = r => { const c = corteDe(r); return c && (+r.dias || 0) < c.dias ? c : null; };
+/** «no te presentaste a Barre de las 7:00» / «pasaron más de 14 días sin venir desde el 20 de noviembre». */
+function motivoCorte(c) {
+  if (c.motivo === 'hueco') return `pasaron más de 14 días sin venir${esYmd(c.desde) ? ` desde el ${diaMes(c.desde)}` : ''}`;
+  const [serv, hora] = String(c.clase || '').split(' · ').map(x => x.trim());
+  if (!serv) return 'no te presentaste a una clase que reservaste';
+  return `no te presentaste a ${serv}${hora ? ` de ${/^1:/.test(hora) ? 'la' : 'las'} ${hora}` : ''}`;
+}
+/** Protector (mismos textos que el kiosco, txtProtector): cuidando hasta cuándo, si ya la salvó, cuántos tiene o cuánto falta. */
+function lineasProtector(r) {
+  const pr = r.protector; if (!pr) return [];
+  const n = +pr.tiene || 0, f = Math.max(0, +pr.proximo || 0), h = pr.salvadaHace, out = [];
+  const vence = esYmd(pr.vence) ? pr.vence : esYmd(r.vence) ? r.vence : '';
+  if (+pr.usando > 0 && vence) out.push(`Tu protector está cuidando tu racha: ven o ve un video a más tardar el ${diaLargo(vence)}.`);
+  if (Number.isInteger(h)) out.push(`Tu protector salvó tu racha ${h === 0 ? 'hoy' : h === 1 ? 'ayer' : `hace ${ddTxt(h)}`}.`);
+  if (n >= 1) out.push(`Tienes ${n} protector${n > 1 ? 'es' : ''} de racha${f ? `; el siguiente en ${ddTxt(f)}` : ''}.`);
+  else if (f) out.push(`Te falta${f === 1 ? '' : 'n'} ${ddTxt(f)} para ${Number.isInteger(h) ? 'otro' : 'tu'} protector de racha.`);
+  return out;
+}
+const ISO_H = '<svg class="iso-h" aria-hidden="true" focusable="false"><use href="#isoH"/></svg>';
+const ESTADO_DIA = d => d.si ? 'te moviste' : d.ymd === S.hoy ? 'hoy, todavía no cuenta' : d.ymd > S.hoy ? 'todavía no llega' : 'sin clase ni video';
+/** El HTML de la hoja. Todo texto que viene del servidor pasa por esc(). */
+function hojaRachaHtml(r) {
+  const dias = +r.dias || 0, lugar = lugarDe(r), mejor = mejorDe(r), corte = corteDe(r), prot = dias > 0 ? lineasProtector(r) : [];
+  const usando = r.protector && +r.protector.usando > 0;
+  const sub = !dias ? 'Hoy empieza otra: un video ya cuenta.' : r.hoyCuenta ? 'Hoy ya cuenta.'
+    : esYmd(r.vence) && !usando ? `Sigue viva si vienes o ves un video a más tardar el ${diaLargo(r.vence)}.` : '';
+  const semana = (r.semana || []).length === 7 ? `<ol class="rh-semana">${r.semana.map((d, i) => `<li class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i aria-hidden="true"></i><b aria-hidden="true">${LETRA_SEM[i]}</b><span class="sr">${esc(diaLargo(d.ymd))}: ${ESTADO_DIA(d)}</span></li>`).join('')}</ol>
+      <p class="rh-leyenda" aria-hidden="true"><span><i class="si"></i>viniste o viste un video</span><span><i class="hoy"></i>hoy</span></p>` : '';
+  const faltan = !lugar ? '' : lugar.lugar === 1 ? 'Vas en primer lugar.' : entero(lugar.faltan, 1) ? `Te falta${lugar.faltan === 1 ? '' : 'n'} ${ddTxt(lugar.faltan)} para subir de lugar.` : '';
+  const igual = mejor && corte && mejor.dias === corte.dias;   // la que se cortó era (o empata) su mejor: una sola fila
+  const filas = [
+    mejor && !igual ? `<li>Tu mejor racha: <b class="num">${mejor.dias}</b> días (hasta el ${esc(diaMesCorto(mejor.hasta))}).</li>` : '',
+    corte ? `<li>Se cortó el ${esc(diaLargo(corte.fecha))}: ${esc(motivoCorte(corte))}. Llevabas <b class="num">${corte.dias}</b> días${igual ? ', tu mejor racha' : ''}.</li>` : ''].join('');
+  return `<div class="agarre" id="rachaAgarre"><div class="asa"></div><div class="hoja-cab"><h2 class="titulo salud-t" id="rachaT">Tu <span class="cursiva">racha</span></h2>
+      <button class="cerrar-hoja" id="rachaX" type="button" aria-label="Cerrar">${ICON.cerrar}</button></div></div>
+    <div class="tarjeta rh-cifra"><span class="rotulo">Días seguidos</span><div class="cifra${dias ? '' : ' carbon'}"><strong class="num" id="cifraHoja" data-n="${dias}">${dias}</strong><span>${dias === 1 ? 'día' : 'días'}</span></div>
+      ${sub ? `<p class="rh-sub">${esc(sub)}</p>` : ''}${semana}</div>
+    ${lugar ? `<div class="tarjeta rh-lugar" id="rhLugar"><span class="rotulo">Tu lugar</span><div class="cifra"><strong class="num">${lugar.lugar}</strong><span>de ${lugar.de}</span></div>
+      ${faltan ? `<p class="texto">${faltan}</p>` : ''}<div id="rankingLista" aria-live="polite"></div><button class="btn sec" id="verRanking" type="button">Ver ranking</button></div>` : ''}
+    ${prot.length ? `<div class="tarjeta rh-prot"><span class="rotulo">Protector de racha</span>${prot.map(t => `<p>${ISO_H}<span>${esc(t)}</span></p>`).join('')}</div>` : ''}
+    ${filas ? `<div class="tarjeta"><span class="rotulo">Tus rachas</span><ul class="rh-filas">${filas}</ul></div>` : ''}
+    <div class="tarjeta"><span class="rotulo">Así crece tu racha</span><ol class="rh-reglas">
+      <li><span class="ico">${ICON.palomita}</span><div><b>Cada día que te mueves suma 1</b><span>Una clase en el estudio con check-in o un video de Conmigo (10 minutos o la mitad). Dos el mismo día cuentan 1.</span></div></li>
+      <li><span class="ico">${ICON.cerrar}</span><div><b>Una falta la regresa a 0</b><span>Si reservas y no llegas, es falta (salvo que tengas protector). ¿No puedes ir? Cancela con tiempo desde la app.</span></div></li>
+      <li><span class="ico">${ICON.reloj}</span><div><b>No dejes pasar más de 14 días</b><span>Más de 14 días sin clase ni video y empieza de nuevo.</span></div></li>
+      <li><span class="ico">${ISO_H}</span><div><b>Cada 30 días ganas un protector</b><span>Te cuida una falta o 14 días más sin venir. Guardas hasta 2 y se usan solos.</span></div></li></ol></div>
+    <button class="btn pri" id="rachaListo" type="button">Listo</button>`;
+}
+/** El top de conmigoRanking: «Nombre A.» y días; su renglón resaltado y, si no está en el top, una fila final «Tú · lugar N». */
+function rankingHtml(b) {
+  const top = (Array.isArray(b.top) ? b.top : []).filter(x => x && entero(x.lugar, 1));
+  if (!top.length) return '<p class="texto">El ranking se está actualizando. Vuelve a verlo más tarde.</p>';
+  const fila = x => `<li class="${x.yo === true ? 'yo' : ''}"${x.yo === true ? ' aria-current="true"' : ''}><b class="num">${x.lugar}</b><span>${esc(x.nombre)}${x.yo === true ? ' <em>· tú</em>' : ''}</span><span class="d">${+x.dias || 0}<small>${x.dias === 1 ? 'día' : 'días'}</small></span></li>`;
+  const yo = b.yo && entero(b.yo.lugar, 1) ? b.yo : null, dias = +(S.racha || {}).dias || 0;
+  const tu = !top.some(x => x.yo === true) && yo ? `<li class="salto" aria-hidden="true">···</li><li class="yo" aria-current="true"><b class="num">${yo.lugar}</b><span>Tú · lugar ${yo.lugar}</span><span class="d">${dias}<small>${dias === 1 ? 'día' : 'días'}</small></span></li>` : '';
+  // Revisión 20-dic: la lista es la foto de hace unas horas; su lugar de arriba es el de hoy. Si no coinciden, se dice.
+  const mio = top.find(x => x.yo === true);
+  const desfase = mio && yo && (mio.lugar !== yo.lugar || +mio.dias !== dias) ? `<p class="rh-nota">La lista se actualiza cada pocas horas. Hoy vas en el lugar ${yo.lugar} con ${dias} ${dias === 1 ? 'día' : 'días'}.</p>` : '';
+  return `<ol class="ranking" aria-label="Ranking de rachas">${top.map(fila).join('')}${tu}</ol>${desfase}<p class="rh-nota">Solo sale tu nombre y la inicial de tu apellido. <span id="rankingNota"></span></p>`;
+}
+const RANKING_MS = 10 * 60e3;   // como la caché del ranking en el servidor
+let rankingP = null, cerrarRacha = null;
+/** Pide el ranking SOLO al tocar «Ver ranking» (una petición a la vez; la respuesta se guarda 10 min por pase). */
+async function verRanking() {
+  const lista = $('rankingLista'), btn = $('verRanking'); if (!lista) return;
+  const conFoco = !!btn && document.activeElement === btn;   // se mide antes de apagarlo: un botón apagado suelta el foco
+  const c = S.ranking;
+  if (c && c.pase === S.pase && Date.now() - c.t < RANKING_MS) return pintarRanking(c.b, conFoco);
+  if (rankingP) return rankingP;
+  if (btn) { btn.disabled = true; btn.textContent = 'Cargando…'; }
+  const pase = S.pase;
+  rankingP = (async () => {
+    const b = await api('conmigoRanking', { pase });
+    if (pase !== S.pase) return;
+    if (b && b.ok) { S.ranking = { pase, t: Date.now(), b }; return pintarRanking(b, conFoco); }
+    if (b && (b.error === 'pase' || b.error === 'sin-membresia')) { if (cerrarRacha) cerrarRacha(true); sinPase(b); return; }
+    const l = $('rankingLista'); if (l) { l.innerHTML = '<p class="aviso" id="rankingErr"></p>'; ponTexto($('rankingErr'), b && b.error === 'demasiadas' ? ERRORES.demasiadas : 'No pudimos cargar el ranking. Intenta de nuevo en un momento.'); }
+    const bt = $('verRanking'); if (bt) { bt.disabled = false; bt.textContent = 'Intentar de nuevo'; }
+  })().finally(() => { rankingP = null; });
+  return rankingP;
+}
+function pintarRanking(b, conFoco = false) {
+  const lista = $('rankingLista'); if (!lista) return;
+  lista.innerHTML = rankingHtml(b);
+  const nota = $('rankingNota'); if (nota) ponTexto(nota, RANKING_OCULTAR);
+  const bt = $('verRanking'); if (bt) bt.hidden = true;
+  if (conFoco) { lista.setAttribute('tabindex', '-1'); try { lista.focus({ preventScroll: true }); } catch (_) {} }   // el botón se va: el foco no se pierde
+}
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Abre la hoja «Tu racha»: Escape, tocar fuera, «Cerrar» o «Listo» la cierran; el foco se queda adentro y regresa a la tarjeta.
+ *  En el celular también se baja con el dedo desde el asa. */
+function abrirRacha(origen) {
+  const r = S.racha; if (!r || cerrarRacha || PANTALLA === 'tele') return;
+  const velo = document.createElement('div'); velo.className = 'velo';
+  const hoja = document.createElement('div'); hoja.className = 'hoja salud-hoja racha-hoja';
+  hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-modal', 'true'); hoja.setAttribute('aria-labelledby', 'rachaT'); hoja.setAttribute('tabindex', '-1');
+  hoja.innerHTML = hojaRachaHtml(r);
+  const fuera = [$app, document.querySelector('.top')];
+  const focables = () => [...hoja.querySelectorAll('button, a[href]')].filter(x => !x.disabled && !x.hidden);
+  const tecla = e => {
+    if (e.key === 'Escape') { e.preventDefault(); return cerrar(); }
+    if (e.key !== 'Tab') return;
+    const f = focables(); if (!f.length) return;
+    const a = f[0], z = f[f.length - 1], en = document.activeElement;
+    if (!hoja.contains(en)) { e.preventDefault(); a.focus(); }
+    else if (e.shiftKey && (en === a || en === hoja)) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && en === z) { e.preventDefault(); a.focus(); }
+  };
+  let cerrando = false;
+  /** `ya` = sin animación ni foco (cambió la vista o el pase dejó de servir). */
+  const cerrar = (ya = false) => {
+    if (cerrando) return; cerrando = true; cerrarRacha = null;
+    document.removeEventListener('keydown', tecla);
+    fuera.forEach(x => { if (x) x.inert = false; });
+    document.documentElement.style.overflow = '';
+    const quitar = () => { velo.remove(); hoja.remove(); };
+    if (!ya) { const o = origen && origen.isConnected ? origen : $('rachaBtn'); if (o) try { o.focus({ preventScroll: true }); } catch (_) {} }
+    if (ya || sinMovimiento()) return quitar();
+    hoja.classList.add('sale'); velo.classList.add('sale'); setTimeout(quitar, 280);
+  };
+  cerrarRacha = cerrar;
+  velo.addEventListener('click', () => cerrar());
+  hoja.querySelector('#rachaX').addEventListener('click', () => cerrar());
+  hoja.querySelector('#rachaListo').addEventListener('click', () => cerrar());
+  const vr = hoja.querySelector('#verRanking'); if (vr && lugarDe(r)) vr.addEventListener('click', verRanking);
+  arrastrarHoja(hoja, hoja.querySelector('#rachaAgarre'), cerrar);
+  document.addEventListener('keydown', tecla);
+  document.body.append(velo, hoja); document.documentElement.style.overflow = 'hidden';
+  fuera.forEach(x => { if (x) x.inert = true; });
+  try { hoja.focus({ preventScroll: true }); } catch (_) {}
+  contar($('cifraHoja'));
+}
+/** Celular: la hoja sigue al dedo desde el asa; si se suelta lejos (90 px) o rápido, se cierra desde donde va; si no, regresa. */
+function arrastrarHoja(hoja, agarre, cerrar) {
+  if (!agarre) return;
+  let y0 = 0, dy = 0, t0 = 0, id = null;
+  agarre.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('button') || !matchMedia('(max-width: 767px)').matches) return;
+    id = e.pointerId; y0 = e.clientY; dy = 0; t0 = performance.now();
+    hoja.classList.add('arrastre'); try { agarre.setPointerCapture(id); } catch (_) {}
+  });
+  agarre.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    dy = Math.max(0, e.clientY - y0); hoja.style.transform = `translateY(${dy}px)`;
+  });
+  const soltar = e => {
+    if (e.pointerId !== id) return; id = null;
+    const v = dy / Math.max(1, performance.now() - t0);
+    hoja.classList.remove('arrastre');
+    if (dy > 90 || (dy > 24 && v > 0.6)) { hoja.style.transform = ''; return cerrar(); }   // .sale anima desde donde va
+    hoja.style.transform = '';
+  };
+  agarre.addEventListener('pointerup', soltar); agarre.addEventListener('pointercancel', soltar);
+}
+/** Engancha la tarjeta de la racha (después de pintar el inicio). */
+function conectarRacha() {
+  const b = $('rachaBtn'); if (b && PANTALLA !== 'tele') b.addEventListener('click', () => abrirRacha(b));
 }
 const AGENDA = 'https://www.herazenter.com/booking-calendar';
 // App Fit by Wix (Olmo 28-nov): ahí ya está dentro de su cuenta y reserva con su plan. La liga de invitación abre la app en
@@ -873,6 +1151,7 @@ function inicio({ arriba = true } = {}) {
     { const fila = $('dias'), h = fila && (fila.querySelector('.rdia.hoy') || [...fila.children].find(x => x.dataset.fecha > S.hoy) || fila.lastElementChild); if (h) fila.scrollLeft += h.getBoundingClientRect().left - fila.getBoundingClientRect().left - 18; }
     $('filtrar').addEventListener('click', abrirFiltros);
     if (arriba) contar($('cifraRacha'));
+    conectarRacha();
     $app.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { S.f.vista = b.dataset.vista; inicio({ arriba: false }); }));
     $app.querySelectorAll('[data-quitar]').forEach(b => b.addEventListener('click', () => { S.f[b.dataset.quitar] = ['grupo', 'tipo'].includes(b.dataset.quitar) ? '' : 0; inicio({ arriba: false }); }));
     $app.querySelectorAll('.abrir[data-num], .dia[data-num]:not([disabled]), .rdia[data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
