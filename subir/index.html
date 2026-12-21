@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mZfl1Xb+GfQVzPsg6/XdVDHgtMS+FbuS3LxT40lCZQg=' https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data: blob:; connect-src https://www.herazenter.com 'self' https://upload.wixmp.com https://repackager.wixmp.com; media-src blob: https://repackager.wixmp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ysju7xWNDeJQYzdpWC2Vmt7e69edMYQf72Pd2oNyPs8=' https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data: blob:; connect-src https://www.herazenter.com 'self' https://upload.wixmp.com https://repackager.wixmp.com; media-src blob: https://repackager.wixmp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -366,7 +366,8 @@ async function cargarLista({ pintar = true } = {}) {
   if (b.correo) S.correo = b.correo;
   if (pintar) lista();
 }
-const diasDe = num => ((S.lista && S.lista.calendario) || []).filter(c => c.num === num).map(c => c.fecha);
+/** Días del reto que faltan con esa rutina (los que ya pasaron no se muestran: con un reto por mes se juntarían, 21-dic). */
+const diasDe = num => ((S.lista && S.lista.calendario) || []).filter(c => c.num === num && c.fecha >= (S.lista.hoy || '')).map(c => c.fecha);
 const estadoTxt = v => v.archivo === 'FAILED' ? ['mal', 'Video con error'] : v.archivo === 'NO_EXISTE' ? ['mal', 'Video no encontrado'] : v.archivo === 'PENDING' ? ['', 'Wix procesando']
   : v.estado === 'publicado' ? ['pub', 'Publicada'] : v.estado === 'programado' ? ['prog', 'Programada para ' + (String(v.publicarDesde || '').length >= 10 ? diaTxt(String(v.publicarDesde).slice(0, 10)) : '…')] : ['', 'Borrador'];
 function lista() {
@@ -1069,12 +1070,12 @@ async function guardar(modo, fecha) {
 function pintaReto() {
   const e = E(), caja = $('#reto'); if (!e || !caja) return;
   const cal = (S.lista && S.lista.calendario) || [], vs = (S.lista && S.lista.videos) || [], hoy = (S.lista && S.lista.hoy) || '';
-  const tit = n => { const x = vs.find(v => v.num === n); return x && x.titulo ? ` «${x.titulo}»` : ''; };
-  const suyos = cal.filter(c => e.num != null && c.num === e.num);
-  caja.innerHTML = `${!cal.length ? '<p class="texto">No hay calendario del reto.</p>' : e.num == null ? '<p class="texto">Guarda la rutina primero (como borrador) para ponerla en un día del reto.</p>'
-    : `<p class="texto">${suyos.length ? 'Está en: ' + suyos.map(c => esc(diaTxt(c.fecha))).join(', ') + '.' : 'No está en ningún día del reto.'} Opcional.</p>
+  const tit = n => { const x = vs.find(v => v.num === n); return !x ? ' (por subir)' : x.titulo ? ` «${x.titulo}»` : ''; };
+  const quedan = cal.filter(c => c.fecha >= hoy), suyos = quedan.filter(c => e.num != null && c.num === e.num);
+  caja.innerHTML = `${!cal.length ? '<p class="texto">No hay calendario del reto.</p>' : !quedan.length ? '<p class="texto">Ya no quedan días del reto.</p>' : e.num == null ? '<p class="texto">Guarda la rutina primero (como borrador) para ponerla en un día del reto.</p>'
+    : `<p class="texto">${suyos.length ? 'Está en: ' + suyos.map(c => esc(diaTxt(c.fecha))).join(', ') + '.' : 'No está en los días que faltan del reto.'} Opcional.</p>
       <div class="programar"><div class="campo"><label for="diaReto">Cambiar un día</label><select id="diaReto"><option value="">Elige un día…</option>
-        ${cal.filter(c => c.fecha >= hoy || c.num === e.num).map(c => `<option value="${esc(c.fecha)}">${esc(diaTxt(c.fecha))} · ${c.num == null ? 'libre' : c.num === e.num ? 'ya es esta' : 'Rutina ' + esc(c.num) + esc(tit(c.num))}</option>`).join('')}</select></div>
+        ${quedan.map(c => `<option value="${esc(c.fecha)}">${esc(diaTxt(c.fecha))} · ${c.num == null ? 'libre' : c.num === e.num ? 'ya es esta' : 'Rutina ' + esc(c.num) + esc(tit(c.num))}</option>`).join('')}</select></div>
         <button class="btn sec chico" type="button" id="ponerDia">Poner esta</button></div>
       ${suyos.length ? `<div class="botones">${suyos.map(c => `<button class="btn sec chico" type="button" data-quitar-dia="${esc(c.fecha)}">Quitar del ${esc(diaTxt(c.fecha))}</button>`).join('')}</div>` : ''}`}`;
   const pd = $('#ponerDia');

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iw+q6IUKp7vlt5bvCR50hPBussaTz3lLFVlZUoovLqM=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IjxxmYMZu2VTjAhXz9yQLe5uuFBQAA9QMOP9g7uzk1Y=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -447,7 +447,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .btn.hecho{border-color:var(--salvia-texto)}
 .capa{background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent)}
 .capa .bl small,.capa .bl em{color:rgba(246,241,234,.9)}
-/* Reto de diciembre (Olmo 1-dic): anillo X de 16 y los 16 días; los que aún no tienen video, en gris «Próximamente». */
+/* Reto del mes (Olmo 1-dic): anillo X de 16 y los 16 días; los que aún no tienen video, en gris «Próximamente». */
 .reto{display:flex;flex-direction:column;gap:12px}
 .reto-cab{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .reto-cab .texto{font-size:14px;line-height:1.45;margin-top:4px}
@@ -788,7 +788,7 @@ async function cargar() {
   pinta(`<div class="portada">${loto('loto')}<p class="cursiva" style="font-size:22px;color:var(--carbon)">Preparando tu práctica…</p></div>`);
   const b = await api('conmigoInicio', { pase: S.pase, pantalla: PANTALLA });
   if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso" id="cerr"></div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => { ponTexto($('cerr'), msj(b)); $('otra').addEventListener('click', cargar); }); }
-  Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 },
+  Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 }, retoPrevio: b.retoPrevio || null,
     hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0 });
   inicio();
 }
@@ -851,14 +851,17 @@ function retoDias() {
   const pub = new Map(S.videos.map(v => [v.num, v])), hechos = new Set(S.hechas.map(h => h.ymd));
   return S.calendario.map((c, i) => ({ ...c, dia: i + 1, v: pub.get(c.num) || null, hecho: hechos.has(c.fecha) }));
 }
-/** «Reto de diciembre»: anillo X de 16, una línea de qué toca y los 16 días en fila (los que faltan, en gris). */
+/** Mes de una fecha del calendario («enero»): cada mes es un reto y el servidor manda solo el que toca (21-dic, RET2-A). */
+const mesReto = ymd => MESES[+ymd.slice(5, 7) - 1];
+/** «Reto de enero»: anillo X de 16, una línea de qué toca y los 16 días en fila (los que faltan, en gris). */
 function retoCard() {
   const ds = retoDias(); if (!ds.length) return '';
   const { hechos, total } = S.reto.total ? S.reto : { hechos: 0, total: ds.length };
   const C = 2 * Math.PI * 26, k = total ? Math.min(1, hechos / total) : 0;
   const hoy = ds.find(d => d.fecha === S.hoy), sig = ds.find(d => d.fecha > S.hoy);
+  const pr = S.retoPrevio, antes = pr && pr.hechos ? ` En ${mesReto(pr.mes)} hiciste ${pr.hechos} de ${pr.total}.` : '';
   const sub = hoy ? (hoy.hecho ? `Día ${hoy.dia} listo. Cada día que marcas una rutina suma al reto.` : hoy.v ? `Hoy toca el día ${hoy.dia}: <b>${esc(hoy.v.titulo)}</b>.` : `Hoy es el día ${hoy.dia}. Su rutina llega muy pronto; mientras, repite tu favorita.`)
-    : S.hoy < ds[0].fecha ? `Empieza el ${esc(diaLargo(ds[0].fecha))}.`
+    : S.hoy < ds[0].fecha ? `Empieza el ${esc(diaLargo(ds[0].fecha))}.${antes}`
     : sig ? `El día ${sig.dia} es el ${esc(diaLargo(sig.fecha))}. Mientras, repite tu favorita.`
     : `Terminó el reto: hiciste ${hechos} de ${total}.`;
   const dia = d => {
@@ -867,7 +870,7 @@ function retoCard() {
     const aria = `Día ${d.dia}, ${diaLargo(d.fecha)}: ${d.v ? d.v.titulo : 'rutina ' + que.toLowerCase()}${d.hecho ? ', hecho' : ''}`;
     return `<button class="${cls}" data-fecha="${d.fecha}"${d.v ? ` data-num="${d.v.num}"` : ' disabled'} aria-label="${esc(aria)}"><span class="d">Día ${d.dia}</span><strong>${esc(f.sem)} ${f.n}</strong><span class="t">${esc(que)}</span>${d.hecho ? `<span class="ok">${ICON.palomita}</span>` : ''}</button>`;
   };
-  return `<div class="tarjeta reto" id="reto"><div class="reto-cab"><div><span class="rotulo">Reto de diciembre</span><p class="texto">${sub}</p></div>
+  return `<div class="tarjeta reto" id="reto"><div class="reto-cab"><div><span class="rotulo">Reto de ${mesReto(ds[0].fecha)}</span><p class="texto">${sub}</p></div>
     <div class="anillo" role="img" aria-label="${hechos} de ${total} días del reto"><svg viewBox="0 0 62 62"><circle class="base" cx="31" cy="31" r="26"/><circle class="avance" cx="31" cy="31" r="26" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - k)).toFixed(1)}"/></svg><b>${hechos}/${total}</b></div></div>
     <div class="dias" id="dias">${ds.map(dia).join('')}</div></div>`;
 }
@@ -880,8 +883,8 @@ function porRevelar() {
   return `<div class="seccion"><span class="rotulo">próximamente</span></div><div class="grilla-gris">${ds.slice(0, 4).map(d => {
     const f = diaDe(d.fecha), dl = DIAS_LARGOS[new Date(d.fecha + 'T18:00:00Z').getUTCDay()];
     return `<div class="video gris"><div class="cuadro"><svg class="logo-gris" viewBox="0 0 322 242" role="img" aria-label="Hera Zenter"><use href="#logoPrincipal"/></svg></div>
-      <div class="nombre">${esc(dl.charAt(0).toUpperCase() + dl.slice(1))} <span class="num">${f.n}</span></div><div class="ficha"><span>Próximamente · día ${d.dia} del reto</span></div></div>`;
-  }).join('')}</div>${mas > 0 ? `<p class="mas-revelar">Y ${mas} ${mas === 1 ? 'rutina más' : 'rutinas más'} en diciembre.</p>` : ''}`;
+      <div class="nombre">${esc(dl.charAt(0).toUpperCase() + dl.slice(1))} <span class="num">${f.n}</span>${d.fecha.slice(0, 7) === S.hoy.slice(0, 7) ? '' : ' de ' + mesReto(d.fecha)}</div><div class="ficha"><span>Próximamente · día ${d.dia} del reto</span></div></div>`;
+  }).join('')}</div>${mas > 0 ? `<p class="mas-revelar">Y ${mas} ${mas === 1 ? 'rutina más' : 'rutinas más'} en ${mesReto(ds[0].fecha)}.</p>` : ''}`;
 }
 /** «Tu racha en Hera» a lo ancho: el número y la semana en una fila. Fuera de la tele, toda la tarjeta es un botón que abre
  *  la hoja «Tu racha» (Olmo 20-dic) y lleva abajo el lugar en el ranking; si la racha se cortó, dice cuándo y por qué. */
@@ -1144,7 +1147,7 @@ function inicio({ arriba = true } = {}) {
     ${continuar.length ? `<div class="seccion"><span class="rotulo">continuar</span></div><div class="carrusel">${continuar.map(tarjetaVideo).join('')}</div>` : ''}
     <div class="pestanas" role="group" aria-label="Tipo de rutina">${tabs.map(([v, t]) => `<button class="pestana" data-vista="${v}" aria-pressed="${f.vista === v}">${t}</button>`).join('')}</div>
     <div class="barra-filtros"><button class="filtrar" id="filtrar">${ICON.filtros}Filtrar</button>${extra.map(([k, t]) => `<button class="etq" data-quitar="${k}" aria-label="Quitar ${esc(t)}">${esc(t)}${ICON.cerrar}</button>`).join('')}<span class="cuenta">${lista.length} ${lista.length === 1 ? 'rutina' : 'rutinas'}</span></div>
-    ${lista.length ? `<div class="grilla">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>${f.vista === 'todas' && !extra.length ? porRevelar() : ''}` : `<div class="vacio"><p>${!S.videos.length ? 'Las primeras rutinas llegan en diciembre.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`}
+    ${lista.length ? `<div class="grilla">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>${f.vista === 'todas' && !extra.length ? porRevelar() : ''}` : `<div class="vacio"><p>${!S.videos.length ? 'Las rutinas llegan muy pronto.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`}
     <div class="cierre">${CURVA}${loto('')}<p>Nos vemos en el mat, donde estés.</p><span class="texto">Cada semana llegan rutinas nuevas.</span>${S.admin && PANTALLA !== 'tele' ? '<a class="equipo" href="subir/">Subir videos</a>' : ''}</div>`, () => {
     $app.querySelectorAll('#slides [data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
     animarSlides(); cargarHorarios();
@@ -1521,7 +1524,9 @@ async function hecha(num, auto = false) {
   const b = await api('conmigoHecha', { pase: S.pase, num });
   // Automática (revisión 13-dic): si falla, en silencio y sin sacarla al login a media clase; lo resuelve su siguiente toque.
   if (!b.ok) { if (bt) bt.disabled = false; if (auto) return false; if (sinPase(b)) return false; toast(msj(b)); return false; }
-  S.hechas.push({ num, ymd: b.ymd }); if (b.reto) S.reto = b.reto;
+  S.hechas.push({ num, ymd: b.ymd });
+  // Pasada la medianoche del último día, el servidor ya cuenta el reto que sigue: el anillo pintado se queda con el suyo (21-dic).
+  const ult = S.calendario[S.calendario.length - 1]; if (b.reto && !(ult && b.ymd > ult.fecha)) S.reto = b.reto;
   if (bt) { bt.className = 'btn hecho'; bt.innerHTML = `${ICON.palomita}Marcada como hecha`; }
   return true;
 }
