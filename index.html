@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IjxxmYMZu2VTjAhXz9yQLe5uuFBQAA9QMOP9g7uzk1Y=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eVMw9R6afcA8AqbV5ktk7V4VxW/qH8QvngYuTLYCLhw=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -605,7 +605,7 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 /* Hera Conmigo (docs/CONMIGO.md): correo + 4 dígitos → su biblioteca de videos, su racha y el reto. Solo membresías activas.
    El celular guarda el pase de 30 días y, por video, en qué segundo se quedó (localStorage hera_conmigo_*). Los videos son
    privados en Wix: el servidor da una liga HLS que caduca en 4 h. Lo visto se reporta cada 30 s: a los 10 min (o medio video)
-   ese día cuenta para su racha del kiosco (Olmo 26-nov). Todo se pinta con esc(). Diseño (Olmo 27-nov): identidad de Hera. */
+   ese día cuenta para su racha del kiosco (Olmo 26-nov), menos la Bienvenida (num 0, Olmo 21-dic). Todo se pinta con esc(). Diseño (Olmo 27-nov): identidad de Hera. */
 const LOCAL = /\.localhost$/.test(location.hostname);
 const DEV = new URLSearchParams(location.search).has('dev');
 const API_URL = LOCAL ? '/_functions/checkinApi' : `https://www.herazenter.com/${DEV ? '_functions-dev' : '_functions'}/checkinApi`;
@@ -844,11 +844,14 @@ function animarSlides() {
   if (!giroParado && !matchMedia('(prefers-reduced-motion: reduce)').matches) giro = setInterval(() => { if (!el.isConnected || actual !== 'inicio') { clearInterval(giro); giro = null; return; } if (document.visibilityState === 'visible') ir((actualI() + 1) % n); }, 6000);
 }
 /** Días del reto (Olmo 1-dic): cada fecha del calendario con su video si ya está publicado; si no, «Próximamente».
- *  Un día queda hecho si ese día marcó alguna rutina (revisión 1-dic: misma regla de fechas que progresoReto). */
+ *  Un día queda hecho si ese día marcó alguna rutina (revisión 1-dic: misma regla que progresoReto del servidor). La Bienvenida
+ *  (num 0) no suma en los retos que empiezan desde enero de 2027 (Olmo 21-dic, INT1-A); en diciembre sí, era el día 1. */
+const NUM_INTRO = 0, RETO_SIN_INTRO = '2027-01-01';
 const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const diaLargo = ymd => { const d = diaDe(ymd); return `${DIAS_LARGOS[new Date(ymd + 'T18:00:00Z').getUTCDay()]} ${d.n} de ${d.mes}`; };
 function retoDias() {
-  const pub = new Map(S.videos.map(v => [v.num, v])), hechos = new Set(S.hechas.map(h => h.ymd));
+  const conIntro = S.calendario.length > 0 && S.calendario[0].fecha < RETO_SIN_INTRO;
+  const pub = new Map(S.videos.map(v => [v.num, v])), hechos = new Set(S.hechas.filter(h => conIntro || h.num !== NUM_INTRO).map(h => h.ymd));
   return S.calendario.map((c, i) => ({ ...c, dia: i + 1, v: pub.get(c.num) || null, hecho: hechos.has(c.fecha) }));
 }
 /** Mes de una fecha del calendario («enero»): cada mes es un reto y el servidor manda solo el que toca (21-dic, RET2-A). */
@@ -901,7 +904,7 @@ function rachaCard() {
   if (corte && !(r.dias > 0)) {
     return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>
       <span class="corte-t">Tu racha de <span class="num">${corte.dias}</span> días se cortó el ${esc(diaLargo(corte.fecha))}</span>
-      <span class="corte-m">${esc(mayuscula(motivoCorte(corte)))}.</span><span class="corte-s">Hoy empieza otra: un video ya cuenta.</span></span></span>`);
+      <span class="corte-m">${esc(mayuscula(motivoCorte(corte)))}.</span><span class="corte-s">Hoy empieza otra: una rutina ya cuenta.</span></span></span>`);
   }
   const nota = corte ? `<span class="racha-nota">Tu racha de ${corte.dias} días se cortó el ${esc(diaLargo(corte.fecha))}: ${esc(motivoCorte(corte))}. Ya vas por la nueva.</span>` : '';
   return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>${cifra}</span>${semanitaHtml(r)}</span>${nota}`);
@@ -934,22 +937,22 @@ function lineasProtector(r) {
   const pr = r.protector; if (!pr) return [];
   const n = +pr.tiene || 0, f = Math.max(0, +pr.proximo || 0), h = pr.salvadaHace, out = [];
   const vence = esYmd(pr.vence) ? pr.vence : esYmd(r.vence) ? r.vence : '';
-  if (+pr.usando > 0 && vence) out.push(`Tu protector está cuidando tu racha: ven o ve un video a más tardar el ${diaLargo(vence)}.`);
+  if (+pr.usando > 0 && vence) out.push(`Tu protector está cuidando tu racha: ven o haz una rutina a más tardar el ${diaLargo(vence)}.`);
   if (Number.isInteger(h)) out.push(`Tu protector salvó tu racha ${h === 0 ? 'hoy' : h === 1 ? 'ayer' : `hace ${ddTxt(h)}`}.`);
   if (n >= 1) out.push(`Tienes ${n} protector${n > 1 ? 'es' : ''} de racha${f ? `; el siguiente en ${ddTxt(f)}` : ''}.`);
   else if (f) out.push(`Te falta${f === 1 ? '' : 'n'} ${ddTxt(f)} para ${Number.isInteger(h) ? 'otro' : 'tu'} protector de racha.`);
   return out;
 }
 const ISO_H = '<svg class="iso-h" aria-hidden="true" focusable="false"><use href="#isoH"/></svg>';
-const ESTADO_DIA = d => d.si ? 'te moviste' : d.ymd === S.hoy ? 'hoy, todavía no cuenta' : d.ymd > S.hoy ? 'todavía no llega' : 'sin clase ni video';
+const ESTADO_DIA = d => d.si ? 'te moviste' : d.ymd === S.hoy ? 'hoy, todavía no cuenta' : d.ymd > S.hoy ? 'todavía no llega' : 'sin clase ni rutina';
 /** El HTML de la hoja. Todo texto que viene del servidor pasa por esc(). */
 function hojaRachaHtml(r) {
   const dias = +r.dias || 0, lugar = lugarDe(r), mejor = mejorDe(r), corte = corteDe(r), prot = dias > 0 ? lineasProtector(r) : [];
   const usando = r.protector && +r.protector.usando > 0;
-  const sub = !dias ? 'Hoy empieza otra: un video ya cuenta.' : r.hoyCuenta ? 'Hoy ya cuenta.'
-    : esYmd(r.vence) && !usando ? `Sigue viva si vienes o ves un video a más tardar el ${diaLargo(r.vence)}.` : '';
+  const sub = !dias ? 'Hoy empieza otra: una rutina ya cuenta.' : r.hoyCuenta ? 'Hoy ya cuenta.'
+    : esYmd(r.vence) && !usando ? `Sigue viva si vienes o haces una rutina a más tardar el ${diaLargo(r.vence)}.` : '';
   const semana = (r.semana || []).length === 7 ? `<ol class="rh-semana">${r.semana.map((d, i) => `<li class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i aria-hidden="true"></i><b aria-hidden="true">${LETRA_SEM[i]}</b><span class="sr">${esc(diaLargo(d.ymd))}: ${ESTADO_DIA(d)}</span></li>`).join('')}</ol>
-      <p class="rh-leyenda" aria-hidden="true"><span><i class="si"></i>viniste o viste un video</span><span><i class="hoy"></i>hoy</span></p>` : '';
+      <p class="rh-leyenda" aria-hidden="true"><span><i class="si"></i>viniste o hiciste una rutina</span><span><i class="hoy"></i>hoy</span></p>` : '';
   const faltan = !lugar ? '' : lugar.lugar === 1 ? 'Vas en primer lugar.' : entero(lugar.faltan, 1) ? `Te falta${lugar.faltan === 1 ? '' : 'n'} ${ddTxt(lugar.faltan)} para subir de lugar.` : '';
   const igual = mejor && corte && mejor.dias === corte.dias;   // la que se cortó era (o empata) su mejor: una sola fila
   const filas = [
@@ -964,9 +967,9 @@ function hojaRachaHtml(r) {
     ${prot.length ? `<div class="tarjeta rh-prot"><span class="rotulo">Protector de racha</span>${prot.map(t => `<p>${ISO_H}<span>${esc(t)}</span></p>`).join('')}</div>` : ''}
     ${filas ? `<div class="tarjeta"><span class="rotulo">Tus rachas</span><ul class="rh-filas">${filas}</ul></div>` : ''}
     <div class="tarjeta"><span class="rotulo">Así crece tu racha</span><ol class="rh-reglas">
-      <li><span class="ico">${ICON.palomita}</span><div><b>Cada día que te mueves suma 1</b><span>Una clase en el estudio con check-in o un video de Conmigo (10 minutos o la mitad). Dos el mismo día cuentan 1.</span></div></li>
+      <li><span class="ico">${ICON.palomita}</span><div><b>Cada día que te mueves suma 1</b><span>Una clase en el estudio con check-in o una rutina de Conmigo (10 minutos o la mitad); la Bienvenida no cuenta. Dos el mismo día cuentan 1.</span></div></li>
       <li><span class="ico">${ICON.cerrar}</span><div><b>Una falta la regresa a 0</b><span>Si reservas y no llegas, es falta (salvo que tengas protector). ¿No puedes ir? Cancela con tiempo desde la app.</span></div></li>
-      <li><span class="ico">${ICON.reloj}</span><div><b>No dejes pasar más de 14 días</b><span>Más de 14 días sin clase ni video y empieza de nuevo.</span></div></li>
+      <li><span class="ico">${ICON.reloj}</span><div><b>No dejes pasar más de 14 días</b><span>Más de 14 días sin clase ni rutina y empieza de nuevo.</span></div></li>
       <li><span class="ico">${ISO_H}</span><div><b>Cada 30 días ganas un protector</b><span>Te cuida una falta o 14 días más sin venir. Guardas hasta 2 y se usan solos.</span></div></li></ol></div>
     <button class="btn pri" id="rachaListo" type="button">Listo</button>`;
 }
@@ -1536,7 +1539,8 @@ function terminar(num, video) {
   const v = videoDe(num);
   if (visto >= ((v && v.umbral) || 0) || hechaHoy(num)) marcarVista(num);   // adelantar la barra hasta el final no cuenta
   const otras = sugerencias(num).slice(0, 2).map(x => x.v);   // otra zona del cuerpo (Olmo 27-nov)
-  const racha = S.racha ? `<div class="racha-fin">${S.racha.dias} ${S.racha.dias === 1 ? 'día' : 'días'} de racha${S.racha.hoyCuenta ? ' · hoy ya cuenta' : ''}</div>` : '';
+  // Con la racha en 0 no se pinta: la Bienvenida no cuenta (Olmo 21-dic) y un «0 días» al terminarla solo desanima.
+  const racha = S.racha && (S.racha.dias > 0 || S.racha.hoyCuenta) ? `<div class="racha-fin">${S.racha.dias} ${S.racha.dias === 1 ? 'día' : 'días'} de racha${S.racha.hoyCuenta ? ' · hoy ya cuenta' : ''}</div>` : '';
   const $f = $('fin'); if (!$f) return;
   $f.innerHTML = `<div class="fin">${CURVA}${loto('loto')}<h2>Bien hecho.</h2><p>${v.minutos ? v.minutos + ' minutos de ' : ''}${esc(v.titulo)}</p>${racha}
     ${hechaHoy(num) ? '' : '<button class="btn sec" id="hecha2" style="margin-top:8px">Marcar como hecha</button>'}</div>
