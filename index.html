@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E7wyQJGi+B+G8w0v6RuUwsPuhTi0QejI8rNduUGfs9Y=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zg51WG7VtvOxfQO3mrjMW0kGFcpwVzNsCXkQJSC2cUE=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -537,6 +537,12 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .racha-hoja .tarjeta{display:flex;flex-direction:column;gap:10px}
 .racha-hoja .tarjeta>.rotulo{margin-bottom:0}
 .racha-hoja .btn{margin-top:4px}
+/* Olmo 22-dic: «Recupera tu racha»: 2 puntos = los 2 días de clase que pide. */
+.rh-pasos{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--gris)}
+.rh-pasos i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--linea-control)}
+.rh-pasos i.si{background:var(--carbon);border-color:var(--carbon)}
+.rh-pasos span{margin-left:4px}.rh-pasos .num{color:var(--carbon)}
+.racha-nota b{font-weight:400;color:var(--carbon)}
 .racha-hoja .texto{font-size:15px;line-height:1.5}
 .rh-cifra .cifra{gap:8px}.rh-cifra .cifra strong{font-size:64px}
 .rh-lugar .cifra{gap:8px}
@@ -941,13 +947,21 @@ function rachaCard() {
   const cifra = `<span class="fila">${numero}</span>`;
   const lugar = lugarDe(r), corte = corteVisible(r);
   const pie = `<span class="racha-pie">${lugar ? `<span>Lugar <b class="num">${lugar.lugar}</b> de ${lugar.de}</span>` : ''}<span class="ver">Ver detalle <span aria-hidden="true">›</span></span></span>`;
+  const rec = recuperaDe(r);
   const btn = cuerpo => `<div class="resumen uno"><button class="racha-btn" id="rachaBtn" type="button" aria-haspopup="dialog">${cuerpo}${pie}</button></div>`;
+  if (rec && rec.faltan && !(r.dias > 0)) {
+    return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>
+      <span class="corte-t">Tu racha de <span class="num">${rec.dias}</span> días te espera</span>
+      <span class="corte-s">${esc(txtRecupera(rec))}</span></span></span>`);
+  }
   if (corte && !(r.dias > 0)) {
     return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>
       <span class="corte-t">Tu racha de <span class="num">${corte.dias}</span> días se cortó el ${esc(diaLargo(corte.fecha))}</span>
       <span class="corte-m">${esc(mayuscula(motivoCorte(corte)))}.</span><span class="corte-s">Hoy empieza otra: una rutina ya cuenta.</span></span></span>`);
   }
-  const nota = corte ? `<span class="racha-nota">Tu racha de ${corte.dias} días se cortó el ${esc(diaLargo(corte.fecha))}: ${esc(motivoCorte(corte))}. Ya vas por la nueva.</span>` : '';
+  const nota = rec && rec.faltan ? `<span class="racha-nota"><b>Tu racha de ${rec.dias} días te espera.</b> ${esc(txtRecupera(rec))}</span>`
+    : rec ? `<span class="racha-nota">${esc(txtRecupera(rec))}</span>`
+    : corte ? `<span class="racha-nota">Tu racha de ${corte.dias} días se cortó el ${esc(diaLargo(corte.fecha))}: ${esc(motivoCorte(corte))}. Ya vas por la nueva.</span>` : '';
   return btn(`<span class="racha-arriba"><span class="racha-izq"><span class="rotulo">Tu racha en Hera</span>${cifra}</span>${semanitaHtml(r)}</span>${nota}`);
 }
 
@@ -964,6 +978,11 @@ const diaMesCorto = ymd => { const d = new Date(ymd + 'T18:00:00Z'); return `${d
 const lugarDe = r => { const l = r && r.lugar; return l && entero(l.lugar, 1) && entero(l.de, 1) && l.de >= l.lugar ? l : null; };
 const mejorDe = r => { const m = r && r.mejor; return m && entero(m.dias, 1) && m.dias > (+r.dias || 0) && esYmd(m.hasta) ? m : null; };
 const corteDe = r => { const c = r && r.corte; return c && esYmd(c.fecha) && ['falta', 'hueco'].includes(c.motivo) && entero(c.dias, 2) ? c : null; };
+/** «Recupera tu racha» (Olmo 22-dic): { dias, faltan: 2|1, hasta } si todavía puede volver, { dias, faltan: 0, hace } si ya volvió. */
+const recuperaDe = r => { const x = r && r.recupera; return x && entero(x.dias, 1) && (x.faltan === 0 ? entero(x.hace) : (x.faltan === 1 || x.faltan === 2) && esYmd(x.hasta) && Number.isFinite(Date.parse(x.hasta))) ? x : null; };
+const txtRecupera = x => x.faltan === 0 ? `Recuperaste tu racha ${x.hace === 0 ? 'hoy' : x.hace === 1 ? 'ayer' : `hace ${ddTxt(x.hace)}`}.`
+  : x.faltan === 1 ? `Ven a clase un día más, a más tardar el ${diaLargo(x.hasta)}, y la recuperas.`
+    : `Regresa a clase a más tardar el ${diaLargo(x.hasta)}: con 2 días de clase en 7 días la recuperas.`;
 /** El corte sale en la tarjeta solo si la racha de hoy todavía no alcanza la que se perdió. */
 const corteVisible = r => { const c = corteDe(r); return c && (+r.dias || 0) < c.dias ? c : null; };
 /** «no te presentaste a Barre de las 7:00» / «pasaron más de 14 días sin venir desde el 20 de noviembre». */
@@ -990,7 +1009,12 @@ const ESTADO_DIA = d => d.si ? 'te moviste' : d.ymd === S.hoy ? 'hoy, todavía n
 function hojaRachaHtml(r) {
   const dias = +r.dias || 0, lugar = lugarDe(r), mejor = mejorDe(r), corte = corteDe(r), prot = dias > 0 ? lineasProtector(r) : [];
   const usando = r.protector && +r.protector.usando > 0;
-  const sub = !dias ? 'Hoy empieza otra: una rutina ya cuenta.' : r.hoyCuenta ? 'Hoy ya cuenta.'
+  const rec = recuperaDe(r), espera = rec && rec.faltan ? rec : null;
+  const recHtml = espera ? `<div class="tarjeta rh-recupera"><span class="rotulo">Recupera tu racha</span>
+      <p class="texto">Tu racha de <b class="num">${espera.dias}</b> días te espera. ${esc(txtRecupera(espera))}</p>
+      <div class="rh-pasos" role="img" aria-label="Llevas ${2 - espera.faltan} de 2 días de clase"><i class="${espera.faltan === 1 ? 'si' : ''}"></i><i></i><span>Llevas <b class="num">${2 - espera.faltan}</b> de <b class="num">2</b> días de clase</span></div>
+      <p class="rh-nota">Cuentan las clases en el estudio. Las rutinas suman días a tu racha, pero no la recuperan.</p></div>` : '';
+  const sub = rec && !espera ? txtRecupera(rec) : espera && !dias ? '' : !dias ? 'Hoy empieza otra: una rutina ya cuenta.' : r.hoyCuenta ? 'Hoy ya cuenta.'
     : esYmd(r.vence) && !usando ? `Sigue viva si vienes o haces una rutina a más tardar el ${diaLargo(r.vence)}.` : '';
   const semana = (r.semana || []).length === 7 ? `<ol class="rh-semana">${r.semana.map((d, i) => `<li class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i aria-hidden="true"></i><b aria-hidden="true">${LETRA_SEM[i]}</b><span class="sr">${esc(diaLargo(d.ymd))}: ${ESTADO_DIA(d)}</span></li>`).join('')}</ol>
       <p class="rh-leyenda" aria-hidden="true"><span><i class="si"></i>viniste o hiciste una rutina</span><span><i class="hoy"></i>hoy</span></p>` : '';
@@ -1003,15 +1027,17 @@ function hojaRachaHtml(r) {
       <button class="cerrar-hoja" id="rachaX" type="button" aria-label="Cerrar">${ICON.cerrar}</button></div></div>
     <div class="tarjeta rh-cifra"><span class="rotulo">Días seguidos</span><div class="cifra${dias ? '' : ' carbon'}"><strong class="num" id="cifraHoja" data-n="${dias}">${dias}</strong><span>${dias === 1 ? 'día' : 'días'}</span></div>
       ${sub ? `<p class="rh-sub">${esc(sub)}</p>` : ''}${semana}</div>
+    ${recHtml}
     ${lugar ? `<div class="tarjeta rh-lugar" id="rhLugar"><span class="rotulo">Tu lugar</span><div class="cifra"><strong class="num">${lugar.lugar}</strong><span>de ${lugar.de}</span></div>
       ${faltan ? `<p class="texto">${faltan}</p>` : ''}<div id="rankingLista" aria-live="polite"></div><button class="btn sec" id="verRanking" type="button">Ver ranking</button></div>` : ''}
-    ${prot.length ? `<div class="tarjeta rh-prot"><span class="rotulo">Protector de racha</span>${prot.map(t => `<p>${ISO_H}<span>${esc(t)}</span></p>`).join('')}</div>` : ''}
+    ${prot.length && !espera ? `<div class="tarjeta rh-prot"><span class="rotulo">Protector de racha</span>${prot.map(t => `<p>${ISO_H}<span>${esc(t)}</span></p>`).join('')}</div>` : ''}
     ${filas ? `<div class="tarjeta"><span class="rotulo">Tus rachas</span><ul class="rh-filas">${filas}</ul></div>` : ''}
     <div class="tarjeta"><span class="rotulo">Así crece tu racha</span><ol class="rh-reglas">
       <li><span class="ico">${ICON.palomita}</span><div><b>Cada día que te mueves suma 1</b><span>Una clase en el estudio con check-in o una rutina de Conmigo (10 minutos o la mitad); la Bienvenida no cuenta. Dos el mismo día cuentan 1.</span></div></li>
       <li><span class="ico">${ICON.cerrar}</span><div><b>Una falta la regresa a 0</b><span>Si reservas y no llegas, es falta (salvo que tengas protector). ¿No puedes ir? Cancela con tiempo desde la app.</span></div></li>
       <li><span class="ico">${ICON.reloj}</span><div><b>No dejes pasar más de 14 días</b><span>Más de 14 días sin clase ni rutina y empieza de nuevo.</span></div></li>
-      <li><span class="ico">${ISO_H}</span><div><b>Cada 30 días ganas un protector</b><span>Te cuida una falta o 14 días más sin venir. Guardas hasta 2 y se usan solos.</span></div></li></ol></div>
+      <li><span class="ico">${ISO_H}</span><div><b>Cada 30 días ganas un protector</b><span>Te cuida una falta o 14 días más sin venir. Guardas hasta 2 y se usan solos.</span></div></li>${r.conRecupera === true ? `
+      <li><span class="ico">${ICON.palomita}</span><div><b>Si pierdes una de 5 días o más, puedes recuperarla</b><span>Regresa en máximo 14 días y ven a clase 2 días en 7 días: vuelve completa. Otra falta en esos 7 días la cancela. Si la pierdes otra vez antes de 30 días, esa ya no se recupera.</span></div></li>` : ''}</ol></div>
     <button class="btn pri" id="rachaListo" type="button">Listo</button>`;
 }
 /** El top de conmigoRanking: «Nombre A.» y días; su renglón resaltado y, si no está en el top, una fila final «Tú · lugar N». */
