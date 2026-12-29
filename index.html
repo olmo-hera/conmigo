@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zg51WG7VtvOxfQO3mrjMW0kGFcpwVzNsCXkQJSC2cUE=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oG0U1WUrJLBkrnj8xsBHp9ndgQFtTYg8zw2rv4zeJU0=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -569,6 +569,14 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .ranking .d{font-family:var(--num);font-weight:500;color:var(--carbon);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ranking .d small{font:italic 15px var(--serif);color:var(--gris);margin-left:3px}
 .ranking li.yo{background:var(--lino);border-bottom-color:transparent;color:var(--carbon)}
+.ranking li.yo{box-shadow:inset 0 0 0 1.5px var(--carbon)}
+/* Olmo 29-dic: con lista larga, su propia área; al llegar a la orilla el dedo sigue moviendo la hoja. Las sombras dicen que hay más. */
+.ranking-caja{position:relative;margin:0 -8px;max-height:min(50dvh,366px);overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-margin:76px 0 20px;border-radius:12px;
+  background:linear-gradient(#fff 30%,rgba(255,255,255,0)) 0 0/100% 36px no-repeat local,linear-gradient(rgba(255,255,255,0),#fff 70%) 0 100%/100% 36px no-repeat local,
+    linear-gradient(rgba(66,73,73,.16),rgba(66,73,73,0)) 0 0/100% 10px no-repeat scroll,linear-gradient(rgba(66,73,73,0),rgba(66,73,73,.16)) 0 100%/100% 10px no-repeat scroll}
+.ranking-caja:focus-visible{outline:2px solid var(--carbon);outline-offset:2px}
+.ranking-caja .ranking{margin:0}
+.ranking-caja+.rh-nota{margin-top:10px}
 .ranking li.yo .d small,.ranking li.yo em{color:var(--carbon)}
 .ranking em{font-style:normal;font-size:13px}
 .ranking li.salto{display:block;text-align:center;padding:2px 0;color:var(--gris);border:0;letter-spacing:.3em}
@@ -946,7 +954,7 @@ function rachaCard() {
   if (PANTALLA === 'tele') return `<div class="resumen uno"><div><div><span class="rotulo">Tu racha en Hera</span><div class="fila">${numero}</div></div>${semanitaHtml(r)}</div></div>`;
   const cifra = `<span class="fila">${numero}</span>`;
   const lugar = lugarDe(r), corte = corteVisible(r);
-  const pie = `<span class="racha-pie">${lugar ? `<span>Lugar <b class="num">${lugar.lugar}</b> de ${lugar.de}</span>` : ''}<span class="ver">Ver detalle <span aria-hidden="true">›</span></span></span>`;
+  const pie = `<span class="racha-pie">${lugar ? `<span class="pie-lugar">${pieLugar(lugar)}</span>` : ''}<span class="ver">Ver detalle <span aria-hidden="true">›</span></span></span>`;
   const rec = recuperaDe(r);
   const btn = cuerpo => `<div class="resumen uno"><button class="racha-btn" id="rachaBtn" type="button" aria-haspopup="dialog">${cuerpo}${pie}</button></div>`;
   if (rec && rec.faltan && !(r.dias > 0)) {
@@ -1005,6 +1013,9 @@ function lineasProtector(r) {
 }
 const ISO_H = '<svg class="iso-h" aria-hidden="true" focusable="false"><use href="#isoH"/></svg>';
 const ESTADO_DIA = d => d.si ? 'te moviste' : d.ymd === S.hoy ? 'hoy, todavía no cuenta' : d.ymd > S.hoy ? 'todavía no llega' : 'sin clase ni rutina';
+const faltanTxt = l => !l ? '' : l.lugar === 1 ? 'Vas en primer lugar.' : entero(l.faltan, 1) ? `Te falta${l.faltan === 1 ? '' : 'n'} ${ddTxt(l.faltan)} para subir de lugar.` : '';
+const cifraLugar = l => `<strong class="num">${+l.lugar}</strong><span>de ${+l.de}</span>`;
+const pieLugar = l => `Lugar <b class="num">${+l.lugar}</b> de ${+l.de}`;
 /** El HTML de la hoja. Todo texto que viene del servidor pasa por esc(). */
 function hojaRachaHtml(r) {
   const dias = +r.dias || 0, lugar = lugarDe(r), mejor = mejorDe(r), corte = corteDe(r), prot = dias > 0 ? lineasProtector(r) : [];
@@ -1018,7 +1029,7 @@ function hojaRachaHtml(r) {
     : esYmd(r.vence) && !usando ? `Sigue viva si vienes o haces una rutina a más tardar el ${diaLargo(r.vence)}.` : '';
   const semana = (r.semana || []).length === 7 ? `<ol class="rh-semana">${r.semana.map((d, i) => `<li class="${[d.si ? 'si' : '', d.ymd === S.hoy ? 'hoy' : '', d.ymd > S.hoy ? 'fut' : ''].join(' ')}"><i aria-hidden="true"></i><b aria-hidden="true">${LETRA_SEM[i]}</b><span class="sr">${esc(diaLargo(d.ymd))}: ${ESTADO_DIA(d)}</span></li>`).join('')}</ol>
       <p class="rh-leyenda" aria-hidden="true"><span><i class="si"></i>viniste o hiciste una rutina</span><span><i class="hoy"></i>hoy</span></p>` : '';
-  const faltan = !lugar ? '' : lugar.lugar === 1 ? 'Vas en primer lugar.' : entero(lugar.faltan, 1) ? `Te falta${lugar.faltan === 1 ? '' : 'n'} ${ddTxt(lugar.faltan)} para subir de lugar.` : '';
+  const faltan = faltanTxt(lugar);
   const igual = mejor && corte && mejor.dias === corte.dias;   // la que se cortó era (o empata) su mejor: una sola fila
   const filas = [
     mejor && !igual ? `<li>Tu mejor racha: <b class="num">${mejor.dias}</b> días (hasta el ${esc(diaMesCorto(mejor.hasta))}).</li>` : '',
@@ -1028,7 +1039,7 @@ function hojaRachaHtml(r) {
     <div class="tarjeta rh-cifra"><span class="rotulo">Días seguidos</span><div class="cifra${dias ? '' : ' carbon'}"><strong class="num" id="cifraHoja" data-n="${dias}">${dias}</strong><span>${dias === 1 ? 'día' : 'días'}</span></div>
       ${sub ? `<p class="rh-sub">${esc(sub)}</p>` : ''}${semana}</div>
     ${recHtml}
-    ${lugar ? `<div class="tarjeta rh-lugar" id="rhLugar"><span class="rotulo">Tu lugar</span><div class="cifra"><strong class="num">${lugar.lugar}</strong><span>de ${lugar.de}</span></div>
+    ${lugar ? `<div class="tarjeta rh-lugar" id="rhLugar"><span class="rotulo">Tu lugar</span><div class="cifra">${cifraLugar(lugar)}</div>
       ${faltan ? `<p class="texto">${faltan}</p>` : ''}<div id="rankingLista" aria-live="polite"></div><button class="btn sec" id="verRanking" type="button">Ver ranking</button></div>` : ''}
     ${prot.length && !espera ? `<div class="tarjeta rh-prot"><span class="rotulo">Protector de racha</span>${prot.map(t => `<p>${ISO_H}<span>${esc(t)}</span></p>`).join('')}</div>` : ''}
     ${filas ? `<div class="tarjeta"><span class="rotulo">Tus rachas</span><ul class="rh-filas">${filas}</ul></div>` : ''}
@@ -1040,7 +1051,9 @@ function hojaRachaHtml(r) {
       <li><span class="ico">${ICON.palomita}</span><div><b>Si pierdes una de 5 días o más, puedes recuperarla</b><span>Regresa en máximo 14 días y ven a clase 2 días en 7 días: vuelve completa. Otra falta en esos 7 días la cancela. Si la pierdes otra vez antes de 30 días, esa ya no se recupera.</span></div></li>` : ''}</ol></div>
     <button class="btn pri" id="rachaListo" type="button">Listo</button>`;
 }
-/** El top de conmigoRanking: «Nombre A.» y días; su renglón resaltado y, si no está en el top, una fila final «Tú · lugar N». */
+/** La lista de conmigoRanking: «Nombre A.» y días, su renglón resaltado. Olmo 29-dic: llega hasta 5 personas debajo de ella; si es larga
+ *  va en su propia área. Con el servidor de antes (o si la lista falló) no viene en el top: una fila final «Tú · lugar N». */
+const LARGA = 14;   // el top del kiosco con empates: hasta ahí cabe completa
 function rankingHtml(b) {
   const top = (Array.isArray(b.top) ? b.top : []).filter(x => x && entero(x.lugar, 1));
   if (!top.length) return '<p class="texto">El ranking se está actualizando. Vuelve a verlo más tarde.</p>';
@@ -1050,7 +1063,10 @@ function rankingHtml(b) {
   // Revisión 20-dic: la lista es la foto de hace unas horas; su lugar de arriba es el de hoy. Si no coinciden, se dice.
   const mio = top.find(x => x.yo === true);
   const desfase = mio && yo && (mio.lugar !== yo.lugar || +mio.dias !== dias) ? `<p class="rh-nota">La lista se actualiza cada pocas horas. Hoy vas en el lugar ${yo.lugar} con ${dias} ${dias === 1 ? 'día' : 'días'}.</p>` : '';
-  return `<ol class="ranking" aria-label="Ranking de rachas">${top.map(fila).join('')}${tu}</ol>${desfase}<p class="rh-nota">Solo sale tu nombre y la inicial de tu apellido. <span id="rankingNota"></span></p>`;
+  const ult = top[top.length - 1], siguen = entero(b.siguen, 1) ? `<p class="rh-nota">Hay ${b.siguen} más con ${ult.dias} ${ult.dias === 1 ? 'día' : 'días'}.</p>` : '';
+  const ol = `<ol class="ranking" aria-label="Ranking de rachas">${top.map(fila).join('')}${tu}</ol>`;
+  const caja = top.length > LARGA ? `<div class="ranking-caja" id="rankingCaja" role="region" aria-label="Lista de rachas, se desliza" tabindex="0">${ol}</div>` : ol;
+  return `${caja}${siguen}${desfase}<p class="rh-nota">Solo sale tu nombre y la inicial de tu apellido. <span id="rankingNota"></span></p>`;
 }
 const RANKING_MS = 10 * 60e3;   // como la caché del ranking en el servidor
 let rankingP = null, cerrarRacha = null;
@@ -1073,11 +1089,24 @@ async function verRanking() {
   })().finally(() => { rankingP = null; });
   return rankingP;
 }
+/** El servidor nuevo cuenta su lugar en la lista completa (trae `faltan`): la tarjeta y la hoja dicen ese mismo número. */
+function mismoLugar(yo) {
+  if (!yo || yo.faltan === undefined || !entero(yo.lugar, 1) || !S.racha) return;
+  const l = S.racha.lugar = { lugar: yo.lugar, de: yo.de, faltan: yo.faltan };
+  const pon = (sel, h) => { const x = document.querySelector(sel); if (x) x.innerHTML = h; };
+  pon('#rhLugar .cifra', cifraLugar(l)); pon('#rhLugar>.texto', faltanTxt(l)); pon('#rachaBtn .pie-lugar', pieLugar(l));
+}
 function pintarRanking(b, conFoco = false) {
   const lista = $('rankingLista'); if (!lista) return;
   lista.innerHTML = rankingHtml(b);
   const nota = $('rankingNota'); if (nota) ponTexto(nota, RANKING_OCULTAR);
   const bt = $('verRanking'); if (bt) bt.hidden = true;
+  mismoLugar(b.yo);
+  const caja = lista.querySelector('.ranking-caja'), yo = caja && caja.querySelector('li.yo');
+  if (yo) {   // abre con ella en medio: vecinas arriba y abajo
+    caja.scrollTop = yo.offsetTop - (caja.clientHeight - yo.offsetHeight) / 2;
+    caja.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' });
+  }
   if (conFoco) { lista.setAttribute('tabindex', '-1'); try { lista.focus({ preventScroll: true }); } catch (_) {} }   // el botón se va: el foco no se pierde
 }
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
