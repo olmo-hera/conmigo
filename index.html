@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oG0U1WUrJLBkrnj8xsBHp9ndgQFtTYg8zw2rv4zeJU0=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aBI4S9eBJJC7spw5b8baMR8yjVBUcUHbGoLvhCwKq9g=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -619,6 +619,53 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .primeras .pestanas+.barra-filtros{margin-top:-4px}
 .primeras .cuenta{margin-left:0}.primeras .filtrar{margin-left:auto}
 @media (min-width:640px){.primeras .carrusel{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,1fr);gap:24px 18px;overflow:visible;margin:0;padding:0}.primeras .video .nombre{font-size:20px}}
+/* ── Parte social (Olmo 29-dic): quiénes la hicieron, vistas y calificación. Todo se llena después (pintarSocial): sin datos no ocupa lugar. */
+.gente{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;line-height:1.4;color:var(--gris)}
+.gente:empty,.eval:empty,.grupo-reto:empty{display:none}
+.caras{display:inline-flex;flex:none}
+.cara{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--crema);color:var(--carbon);border:2px solid var(--marfil);font:500 11px/1 var(--num);letter-spacing:.02em}
+.cara:nth-child(even){background:var(--lino)}
+.cara+.cara{margin-left:-4px}
+.fin .gente{color:var(--carbon);justify-content:center}.fin .cara{border-color:var(--protagonista)}.fin .cara:nth-child(even){background:#fff}.fin .cara.yo{background:var(--carbon)}
+.cara.yo{background:var(--carbon);color:var(--marfil)}
+.cara.mas{background:#fff;font-size:11px}
+.gente b{font-family:var(--num);font-weight:500;color:var(--carbon)}
+.tarjeta .gente .cara,.gente.grande .cara{width:36px;height:36px;font-size:13px}
+.tarjeta .gente .cara{border-color:#fff}
+.gente.grande{gap:8px 12px;font-size:15px}
+.gente.grande .datos-g{flex-basis:100%}
+.vistas{white-space:nowrap}
+.eval{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;font-size:15px;color:var(--carbon)}
+.eval button{min-height:44px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;color:inherit;font-size:15px}
+.mini{display:inline-flex;gap:2px}
+.mini svg{width:18px;height:18px}
+.estrella{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.on>.estrella,.estrella.on{fill:currentColor}
+.grupo-reto{font-size:14px;color:var(--gris);padding-top:12px;border-top:1px solid var(--lino)}
+.grupo-reto b{font-family:var(--num);font-weight:600;color:var(--carbon)}
+.hoja.eval-hoja{border-radius:18px 18px 0 0;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.eval-hoja .asa{margin-bottom:0}
+.eval-hoja h2{font-size:32px;text-align:center}
+.eval-hoja .sub{text-align:center;color:var(--gris);font-size:15px;margin-top:-8px}
+.estrellas{display:flex;justify-content:center;gap:4px;color:var(--terracota)}
+.estrellas button{width:56px;height:56px;display:grid;place-items:center;border-radius:12px;color:inherit}
+.estrellas svg{width:36px;height:36px;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.estrellas button.on svg{transform:scale(1.06)}
+.estrellas button:focus-visible,.eval-hoja .opc:focus-visible{outline:3px solid var(--carbon);outline-offset:2px}
+.eval-dice{min-height:22px;text-align:center;font:italic 19px/1.15 var(--serif);color:var(--carbon)}
+.eval-hoja .opciones{justify-content:center}
+.eval-hoja .opc{border-radius:12px}
+.eval-hoja label{font-size:14px;color:var(--gris);display:flex;flex-direction:column;gap:6px}
+.eval-hoja textarea{font:16px/1.45 var(--sans);color:var(--carbon);background:#fff;border:1px solid rgba(66,73,73,.6);border-radius:12px;padding:10px 12px;min-height:64px;resize:none;width:100%}
+.eval-hoja textarea:focus{outline:2px solid var(--carbon);outline-offset:0}
+.eval-hoja .btn{margin-top:0}
+.eval-hoja .btn:disabled{opacity:.45}
+.eval-hoja .luego{align-self:center;min-height:44px;padding:0 18px;color:var(--gris);font-size:15px}
+@media (min-width:768px){
+  .hoja.eval-hoja{left:50%;right:auto;top:50%;bottom:auto;width:min(480px,calc(100vw - 48px));margin:0;border-radius:18px;padding:26px 28px 16px;transform:translate(-50%,-50%);animation:aparece .25s ease}
+  .eval-hoja .asa{display:none}
+}
+@media (prefers-reduced-motion:reduce){.hoja.eval-hoja{animation:none}.estrellas svg{transition:none}}
 </style>
 </head>
 <body>
@@ -683,7 +730,7 @@ const SALUD = 'Escucha a tu cuerpo: si sientes dolor, detente. Si estás embaraz
 const LLAVE_SALUD = 'hera_conmigo_salud';
 const GRUPOS = ['Cuerpo completo', 'Core', 'Glúteo y piernas', 'Espalda y hombros', 'Brazos', 'Movilidad'];
 const INTENSIDAD = { 1: 'Suave', 2: 'Media', 3: 'Alta' };
-const S = { pase: null, nombre: '', videos: [], calendario: [], hechas: [], vistos: [], reto: { hechos: 0, total: 0 }, hoy: '', favoritos: new Set(), racha: null, horarios: null, horariosT: 0,
+const S = { pase: null, nombre: '', videos: [], calendario: [], hechas: [], vistos: [], reto: { hechos: 0, total: 0 }, hoy: '', favoritos: new Set(), racha: null, horarios: null, horariosT: 0, social: null,
   f: { vista: 'todas', dur: 0, grupo: '', inten: 0, tipo: '' } };
 
 // ------------------------------------------------------------------ almacenamiento local (todo con try: modo privado)
@@ -825,8 +872,8 @@ async function cargar() {
   const b = await api('conmigoInicio', { pase: S.pase, pantalla: PANTALLA });
   if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso" id="cerr"></div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => { ponTexto($('cerr'), msj(b)); $('otra').addEventListener('click', cargar); }); }
   Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 }, retoPrevio: b.retoPrevio || null, proxima: b.proxima || null,
-    hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0 });
-  inicio();
+    hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0, social: null });
+  inicio(); cargarSocial();
 }
 function fechaCorta(ymd) { const d = diaDe(ymd); return `${d.sem} ${d.n} de ${d.mes}`; }
 const ymdMas = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -924,7 +971,7 @@ function retoCard() {
   };
   return `<div class="tarjeta reto" id="reto"><div class="reto-cab"><div><span class="rotulo">Reto de ${mesReto(ds[0].fecha)}</span><p class="texto">${sub}</p></div>
     <div class="anillo" role="img" aria-label="${hechos} de ${total} días del reto"><svg viewBox="0 0 62 62"><circle class="base" cx="31" cy="31" r="26"/><circle class="avance" cx="31" cy="31" r="26" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - k)).toFixed(1)}"/></svg><b>${hechos}/${total}</b></div></div>
-    <div class="dias" id="dias">${ds.map(dia).join('')}</div></div>`;
+    <div class="dias" id="dias">${ds.map(dia).join('')}</div><p class="grupo-reto" id="grupoReto">${grupoHtml()}</p></div>`;
 }
 /** Cierre del inicio: cuándo llega la próxima rutina según el calendario. El servidor la busca en todos los meses (`proxima`);
  *  si no la manda, sale del reto que corre. Si no hay fecha, no promete nada (Olmo 22-dic). */
@@ -1228,7 +1275,7 @@ function tarjetaVideo(v) {
   const p = posDe(v.num), pct = p && p.d ? Math.min(100, Math.round(100 * p.t / p.d)) : 0, fav = S.favoritos.has(v.num);
   const ficha = [v.disciplina, v.enfoque, nivelTxt(v)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
   return `<div class="video"><button class="abrir" data-num="${v.num}"><div class="cuadro${v.poster ? ' foto' : ''}">${img}${v.minutos ? `<span class="min">${v.minutos} min</span>` : ''}${hechaAlguna(v.num) ? `<span class="hecho">${ICON.palomita}Hecha</span>` : ''}${pct ? `<span class="avance"><i style="width:${pct}%"></i></span>` : ''}</div>
-    <div class="nombre">${esc(v.titulo)}</div><div class="ficha">${barras(v.intensidad)}${ficha}</div></button>
+    <div class="nombre">${esc(v.titulo)}</div><div class="ficha">${barras(v.intensidad)}${ficha}</div><div class="gente" data-gente="${v.num}">${genteHtml(v.num)}</div></button>
     <button class="corazon" data-fav="${v.num}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de favoritas' : 'Guardar en favoritas'}">${ICON.corazon}</button></div>`;
 }
 function inicio({ arriba = true } = {}) {
@@ -1241,7 +1288,7 @@ function inicio({ arriba = true } = {}) {
   const tabs = [['todas', 'Todas'], ['fav', 'Favoritas'], ...(disciplinas.length > 1 ? disciplinas.map(d => ['d:' + d, d]) : [])];
   const hoyTxt = S.hoy ? (d => `${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(S.hoy + 'T18:00:00Z').getUTCDay()]} ${d.n} de ${d.mes}`)(diaDe(S.hoy)) : '';
   const conPestanas = tabs.length > 2 || S.favoritos.size > 0 || f.vista !== 'todas';   // sin favoritas, a la nueva le sobran
-  const tarjetas = rachaCard() + retoCard() + reservaCard();
+  const reto = retoCard(), tarjetas = rachaCard() + (reto || `<p class="grupo-reto" id="grupoReto">${grupoHtml()}</p>`) + reservaCard();
   const pestanas = `<div class="pestanas" role="group" aria-label="Tipo de rutina">${tabs.map(([v, t]) => `<button class="pestana" data-vista="${v}" aria-pressed="${f.vista === v}">${t}</button>`).join('')}</div>`;
   const filtrar = `<button class="filtrar" id="filtrar">${ICON.filtros}Filtrar</button>`, cuenta = `<span class="cuenta">${lista.length} ${lista.length === 1 ? 'rutina' : 'rutinas'}</span>`;
   const etiquetas = extra.map(([k, t]) => `<button class="etq" data-quitar="${k}" aria-label="Quitar ${esc(t)}">${esc(t)}${ICON.cerrar}</button>`).join('');
@@ -1310,6 +1357,126 @@ async function favorito(num) {
   toast(poner ? 'Guardada en tus favoritas' : 'Quitada de tus favoritas', 1800);
 }
 
+// ------------------------------------------------------------------ parte social (Olmo 29-dic; docs/CONMIGO.md §Social)
+/** S.social = { rutinas: { num: { vistas?, hechas?, quien?, gustos?, mia? } }, grupo? }. Se pide aparte, después de pintar; con un servidor
+ *  de antes o si falla, se queda vacío y la página se ve como siempre. Todo lo que llega son cifras reales. */
+let socialP = null;
+const socialDe = num => ((S.social && S.social.rutinas) || {})[num] || {};
+function cargarSocial() {
+  if (!S.pase) return Promise.resolve();
+  const pase = S.pase;
+  const p = socialP = api('conmigoSocial', { pase }).then(b => {
+    if (p !== socialP || S.pase !== pase || !b || !b.ok || !b.rutinas) return;
+    S.social = { rutinas: b.rutinas, grupo: b.grupo || null }; pintarSocial();
+  }).catch(() => {});
+  return p;
+}
+const iniciales = n => String(n || '').split(' ').map(x => x[0] || '').join('').slice(0, 2).toUpperCase();
+/** Grupito de quienes la hicieron («AL BP +3») y, si ya pasa del mínimo del servidor, las vistas. */
+function genteHtml(num, grande = false) {
+  const x = socialDe(num), q = x.quien || [], n = x.hechas || 0, caben = q.slice(0, grande ? 5 : 3), mas = n - caben.length;
+  const caras = caben.length ? `<span class="caras" aria-hidden="true">${caben.map(p => `<span class="cara${p.yo ? ' yo' : ''}">${esc(iniciales(p.nombre))}</span>`).join('')}${mas > 0 ? `<span class="cara mas">+${mas}</span>` : ''}</span>` : '';
+  const nombres = caben.slice(0, 2).map(p => (p.yo ? 'Tú' : p.nombre)), otras = n - nombres.length;
+  const solo = n === 1 && q[0] && q[0].yo;
+  const texto = !n ? '' : solo ? 'Tú ya la hiciste' : grande
+    ? `${esc(otras > 0 ? nombres.join(', ') : nombres.join(' y '))}${otras > 0 ? ` y ${otras} más` : ''} ya la ${n === 1 ? 'hizo' : 'hicieron'}` : `<b>${n}</b> ya la ${n === 1 ? 'hizo' : 'hicieron'}`;
+  const vistas = x.vistas ? `<span class="vistas"><b>${x.vistas}</b> vistas</span>` : '';
+  const g = x.gustos || {}, gustos = grande ? [g.encanto && `A <b>${g.encanto}</b> les encantó`, g.sudar && `A <b>${g.sudar}</b> las hizo sudar`].filter(Boolean).join(' · ') : '';
+  if (grande) { const d = [vistas, gustos].filter(Boolean).join(' · '); return (n ? `${caras}<span>${texto}</span>` : '') + (d ? `<span class="datos-g">${d}</span>` : ''); }
+  return (n ? `${caras}<span>${texto}</span>` : '') + vistas;
+}
+const ESTRELLA = on => `<svg class="estrella${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>`;
+/** Renglón «Tu calificación» (final y ficha): solo si ya la hizo; la Bienvenida no se califica. */
+function evalHtml(num) {
+  if (num === NUM_INTRO || !S.social || !hechaAlguna(num)) return '';
+  const m = socialDe(num).mia;
+  return m ? `<span class="mini" role="img" aria-label="Le diste ${m.estrellas} de 5 estrellas">${[1, 2, 3, 4, 5].map(i => ESTRELLA(i <= m.estrellas)).join('')}</span><button type="button" data-calificar="${num}">Cambiar</button>`
+    : `<button type="button" data-calificar="${num}">Calificar esta rutina</button>`;
+}
+function conectarEval() { $app.querySelectorAll('[data-calificar]').forEach(b => { b.onclick = () => abrirEval(+b.dataset.calificar, b); }); }
+function pintarSocial() {
+  const cal = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.calificar != null;   // el renglón se rehace: no perder el foco (tele)
+  $app.querySelectorAll('[data-gente]').forEach(e => { e.innerHTML = genteHtml(+e.dataset.gente, !!e.dataset.grande); });
+  $app.querySelectorAll('[data-eval]').forEach(e => { e.innerHTML = evalHtml(+e.dataset.eval); });
+  const g = $('grupoReto'); if (g) g.innerHTML = grupoHtml();
+  conectarEval();
+  const o = cal && $app.querySelector('[data-calificar]'); if (o) try { o.focus({ preventScroll: true }); } catch (_) {}
+}
+/** «Entre todas llevamos 42 rutinas este mes» (cifra real, sin la Bienvenida; el servidor no la manda debajo de su mínimo). */
+function grupoHtml() {
+  const g = S.social && S.social.grupo;
+  return g && g.mes === S.hoy.slice(0, 7) ? `Entre todas llevamos <b>${g.rutinas}</b> rutinas este mes.` : '';
+}
+/** Al terminar: la hoja sale sola una vez por rutina hecha. Espera 2.5 s para que se lean «Bien hecho» y el aviso de la racha.
+ *  Si ya la calificó o dijo «Ahora no» hoy, no vuelve a salir; queda el renglón para hacerlo cuando quiera. */
+const LLAVE_LUEGO = 'hera_conmigo_eval_luego';
+let evalT = null, cerrarEval = null;
+function pedirEval(num) {
+  clearTimeout(evalT);
+  const toca = () => num !== NUM_INTRO && S.social && hechaHoy(num) && !socialDe(num).mia && lsLeer(LLAVE_LUEGO, '') !== num + '|' + S.hoy;
+  if (!toca()) return;
+  evalT = setTimeout(() => { const v = $('vid'); if (toca() && actual === 'ver' && numActual === num && v && v.paused && !enCompleta() && !document.querySelector('.hoja')) abrirEval(num); }, 2500);
+}
+const DICE = ['', 'No fue para mí', 'Le faltó algo', 'Estuvo bien', 'Me gustó mucho', 'De mis favoritas'];
+function abrirEval(num, origen = null) {
+  const v = videoDe(num); if (!v || cerrarEval || num === NUM_INTRO) return;
+  const m = socialDe(num).mia || {}, tele = PANTALLA === 'tele';
+  let n = m.estrellas || 0, gusto = m.gusto || '', mandando = false, cerrada = false;
+  const velo = document.createElement('div'); velo.className = 'velo';
+  const hoja = document.createElement('div'); hoja.className = 'hoja eval-hoja';
+  hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-modal', 'true'); hoja.setAttribute('aria-labelledby', 'evalT');
+  hoja.innerHTML = `<div class="asa"></div><h2 class="titulo" id="evalT">¿Cómo te <span class="cursiva">fue?</span></h2><p class="sub">${esc(v.titulo)}</p>
+    <div class="estrellas" role="radiogroup" aria-label="Estrellas">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" data-n="${i}" aria-label="${i} de 5: ${DICE[i]}">${ESTRELLA(false)}</button>`).join('')}</div>
+    <p class="eval-dice" id="evalDice" aria-live="polite"></p>
+    <div class="opciones" role="group" aria-label="Reacción, opcional"><button class="opc" type="button" data-gusto="encanto">Me encantó</button><button class="opc" type="button" data-gusto="sudar">Me hizo sudar</button></div>
+    ${tele ? '' : `<label>¿Nos cuentas algo? Solo lo lee el equipo<textarea id="evalTxt" maxlength="280" rows="2">${esc(m.comentario || '')}</textarea></label>`}
+    <p class="aviso" id="evalErr" role="alert" hidden></p>
+    <button class="btn pri" id="evalOk" type="button">${m.estrellas ? 'Guardar cambios' : 'Enviar'}</button><button class="luego" id="evalNo" type="button">${m.estrellas ? 'Cerrar' : 'Ahora no'}</button>`;
+  const est = [...hoja.querySelectorAll('[data-n]')], gus = [...hoja.querySelectorAll('[data-gusto]')], ok = hoja.querySelector('#evalOk');
+  const pintar = () => {
+    est.forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-checked', String(i + 1 === n)); b.setAttribute('tabindex', i + 1 === (n || 1) ? '0' : '-1'); });
+    gus.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gusto === gusto)));
+    hoja.querySelector('#evalDice').textContent = DICE[n]; ok.disabled = !n || mandando;
+  };
+  const fuera = [$app, document.querySelector('.top')];
+  const cerrar = () => {
+    if (cerrada) return; cerrada = true; cerrarEval = null;   // la de ESTA hoja: pudo cerrarla mientras se mandaba y abrir otra
+    document.removeEventListener('keydown', tecla, true); velo.remove(); hoja.remove();
+    fuera.forEach(x => { if (x) x.inert = false; }); document.documentElement.style.overflow = '';
+    const o = origen && origen.isConnected ? origen : $app.querySelector('[data-calificar]'); if (o) try { o.focus({ preventScroll: true }); } catch (_) {}
+  };
+  const luego = () => { if (!m.estrellas) lsGuardar(LLAVE_LUEGO, num + '|' + S.hoy); cerrar(); };
+  // Teclado y control de la tele: ← → cambian de estrella; ↑ ↓ pasan entre estrellas, reacciones y botones; Escape o «Atrás» cierran.
+  const tecla = e => {
+    const en = document.activeElement, i = est.indexOf(en), escribe = en && en.id === 'evalTxt';
+    if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack') { e.preventDefault(); e.stopPropagation(); return luego(); }
+    const f = [...hoja.querySelectorAll('button, textarea')].filter(x => !x.disabled && x.getAttribute('tabindex') !== '-1');
+    if (e.key === 'Tab') { const a = f[0], z = f[f.length - 1];
+      if (!hoja.contains(en) || (!e.shiftKey && en === z)) { e.preventDefault(); a.focus(); } else if (e.shiftKey && en === a) { e.preventDefault(); z.focus(); } return; }
+    if (escribe) return;
+    if (i >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); n = Math.max(1, Math.min(5, (n || (e.key === 'ArrowRight' ? 0 : 2)) + (e.key === 'ArrowRight' ? 1 : -1))); pintar(); return est[n - 1].focus(); }
+    const paso = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (paso) { e.preventDefault(); const k = f.indexOf(en); f[Math.max(0, Math.min(f.length - 1, k + paso))].focus(); }
+  };
+  est.forEach(b => b.addEventListener('click', () => { n = +b.dataset.n; pintar(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {} }));
+  gus.forEach(b => b.addEventListener('click', () => { gusto = gusto === b.dataset.gusto ? '' : b.dataset.gusto; pintar(); }));
+  hoja.querySelector('#evalNo').addEventListener('click', luego); velo.addEventListener('click', luego);
+  ok.addEventListener('click', async () => {
+    if (!n || mandando) return; mandando = true; pintar();
+    const t = hoja.querySelector('#evalTxt'), err = hoja.querySelector('#evalErr');
+    const b = await api('conmigoEvaluar', { pase: S.pase, num, estrellas: n, gusto, comentario: t ? t.value.trim() : m.comentario || '' });
+    mandando = false; pintar();
+    if (!b || !b.ok) { if (b && sinPase(b)) return cerrar(); if (cerrada) return toast('No se pudo guardar tu calificación.'); err.textContent = 'No se pudo guardar. Intenta de nuevo.'; err.hidden = false; return; }
+    S.social = S.social || { rutinas: {} }; S.social.rutinas[num] = { ...socialDe(num), mia: b.mia };
+    pintarSocial(); cerrar(); toast('Gracias. Nos ayuda a preparar las siguientes.'); cargarSocial();
+  });
+  cerrarEval = cerrar;
+  document.addEventListener('keydown', tecla, true);
+  document.body.append(velo, hoja); document.documentElement.style.overflow = 'hidden';
+  fuera.forEach(x => { if (x) x.inert = true; });
+  pintar(); try { est[(n || 1) - 1].focus({ preventScroll: true }); } catch (_) {}
+}
+
 // ------------------------------------------------------------------ antes de empezar
 function preparar(num) {
   const v = videoDe(num);
@@ -1325,6 +1492,8 @@ function preparar(num) {
       <button class="ir" id="play" aria-label="${p ? 'Seguir' : 'Empezar'}">${ICON.play}</button></div>
     <div class="datos"><div><small>Duración</small><b>${v.minutos ? v.minutos + ' min' : '—'}</b></div><div><small>Intensidad</small><b>${v.intensidad ? esc(INTENSIDAD[v.intensidad]) : esc(nivelTxt(v))}</b></div><div><small>Necesitas</small><b>${esc(v.equipo || 'Tu mat')}</b></div></div>
     ${v.descripcion ? `<p>${esc(v.descripcion)}</p>` : ''}
+    <div class="gente grande" data-gente="${num}" data-grande="1">${genteHtml(num, true)}</div>
+    <div class="eval" data-eval="${num}">${evalHtml(num)}</div>
     ${pasos}
     <p class="salud">${esc(SALUD)}</p>
     <div class="acciones fija">${p ? `<button class="btn acento" id="seguir">Seguir en ${mmss(p.t)}</button><button class="btn sec" id="empezar">Desde el inicio</button>` : `<button class="btn acento" id="empezar">Empezar ${ICON.flecha}</button>`}</div>
@@ -1333,6 +1502,7 @@ function preparar(num) {
     $('empezar').addEventListener('click', () => conAvisoSalud(() => ver(num, 0)));
     const s = $('seguir'); if (s) s.addEventListener('click', () => conAvisoSalud(() => ver(num, p.t)));
     $('play').addEventListener('click', () => conAvisoSalud(() => ver(num, p ? p.t : 0)));
+    conectarEval();
     $app.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', () => favorito(num)));
   });
 }
@@ -1375,6 +1545,7 @@ function salirDelVideo() {
   const v = $('vid');
   if (v && numActual != null) { const vv = videoDe(numActual); if (vv && vv.umbral && visto >= vv.umbral) marcarVista(numActual);   // revisión 27-nov
     guardarPos(numActual, v.currentTime || 0, v.duration || 0); reportar(true); }
+  clearTimeout(evalT); if (cerrarEval) cerrarEval();
   detener(); soltarPantalla(); clearInterval(reporte); reporte = null; numActual = null; clearTimeout(quietoT);
   document.documentElement.style.overflow = '';
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1473,7 +1644,7 @@ async function ver(num, desde = 0) {
     $('grande').addEventListener('click', () => pantallaCompleta(video));
     sesionMedia(v, video);
     $app.querySelectorAll('.bloque').forEach(b => b.addEventListener('click', () => { video.currentTime = bs[+b.dataset.i].seg; video.play().catch(() => {}); }));
-    $('hecha').addEventListener('click', () => hecha(num));
+    $('hecha').addEventListener('click', async () => { if (await hecha(num) && video.paused) pedirEval(num); });
     // Lo visto: solo avanza con el video corriendo (adelantar la barra no suma) y se guarda dónde va cada 5 s.
     let ultPos = 0, ultBloque = -2, arrastrando = false;
     // Barra de tiempo: se arrastra para moverse (los segundos que se brinca no suman a lo visto: ver «seeking»).
@@ -1639,6 +1810,7 @@ async function hecha(num, auto = false) {
   // Pasada la medianoche del último día, el servidor ya cuenta el reto que sigue: el anillo pintado se queda con el suyo (21-dic).
   const ult = S.calendario[S.calendario.length - 1]; if (b.reto && !(ult && b.ymd > ult.fecha)) S.reto = b.reto;
   if (bt) { bt.className = 'btn hecho'; bt.innerHTML = `${ICON.palomita}Marcada como hecha`; }
+  cargarSocial().then(() => { const v = $('vid'); if (v && v.ended) pedirEval(num); });   // ya terminó y la marca llegó después
   if (!era && yaHizoAlguna() && actual === 'inicio' && !document.querySelector('.hoja')) inicio({ arriba: false });   // ya estaba en el inicio cuando se guardó su primera
   return true;
 }
@@ -1652,9 +1824,11 @@ function terminar(num, video) {
   const racha = S.racha && (S.racha.dias > 0 || S.racha.hoyCuenta) ? `<div class="racha-fin">${S.racha.dias} ${S.racha.dias === 1 ? 'día' : 'días'} de racha${S.racha.hoyCuenta ? ' · hoy ya cuenta' : ''}</div>` : '';
   const $f = $('fin'); if (!$f) return;
   $f.innerHTML = `<div class="fin">${CURVA}${loto('loto')}<h2>Bien hecho.</h2><p>${v.minutos ? v.minutos + ' minutos de ' : ''}${esc(v.titulo)}</p>${racha}
-    ${hechaHoy(num) ? '' : '<button class="btn sec" id="hecha2" style="margin-top:8px">Marcar como hecha</button>'}</div>
+    ${hechaHoy(num) ? '' : '<button class="btn sec" id="hecha2" style="margin-top:8px">Marcar como hecha</button>'}
+    <div class="eval" data-eval="${num}">${evalHtml(num)}</div><div class="gente" data-gente="${num}">${genteHtml(num)}</div></div>
     ${otras.length ? `<div class="seccion" style="margin-top:28px"><span class="rotulo">¿otra?</span></div><div class="grilla" style="margin-top:18px">${otras.map(tarjetaVideo).join('')}</div>` : ''}`;
-  const h2 = $('hecha2'); if (h2) h2.addEventListener('click', async () => { h2.disabled = true; if (await hecha(num)) h2.innerHTML = `${ICON.palomita}Marcada como hecha`; else h2.disabled = false; });
+  const h2 = $('hecha2'); if (h2) h2.addEventListener('click', async () => { h2.disabled = true; if (await hecha(num)) { h2.innerHTML = `${ICON.palomita}Marcada como hecha`; pedirEval(num); } else h2.disabled = false; });
+  conectarEval(); pedirEval(num);
   $f.querySelectorAll('.abrir[data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
   $f.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', () => favorito(+b.dataset.fav)));
   $f.scrollIntoView({ behavior: 'smooth', block: 'start' });
