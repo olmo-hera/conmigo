@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aBI4S9eBJJC7spw5b8baMR8yjVBUcUHbGoLvhCwKq9g=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BRtiGT7DmW6C1M+gJIRLDq5fcQX7v6gQBrHO0F97de8=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self' https://repackager.wixmp.com; media-src https://repackager.wixmp.com blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -614,6 +614,21 @@ body.en-entrada .top{padding-top:22px;padding-bottom:22px}
 .prota>.ir{transition:transform .14s ease-out}.prota>.ir:active{transform:scale(.94)}
 .prota>.hoy-toca:focus-visible{outline:none}.prota>.hoy-toca:focus-visible::after{outline:2px solid var(--carbon);outline-offset:-4px;border-radius:18px}   /* en la capa de arriba: la foto taparía el anillo */
 .prota>.ir:focus-visible{outline:2px solid var(--carbon);outline-offset:3px}
+.prota.intro{flex-direction:column;background:var(--protagonista);min-width:0}
+.intro-video{position:relative;aspect-ratio:16/9;background:var(--crema)}
+.intro-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intro-x,.intro-play{position:absolute;display:grid;place-items:center;border-radius:50%}
+.intro-play[hidden]{display:none}
+.intro-x{top:10px;right:10px;width:44px;height:44px;background:rgba(255,255,255,.86);color:var(--carbon)}
+.intro-x svg{width:18px;height:18px}
+.intro-play{inset:0;margin:auto;width:58px;height:58px;background:var(--terracota);color:var(--marfil)}
+.intro-play svg.i{width:22px;height:22px;fill:currentColor;stroke:none;margin-left:3px}
+.intro-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;padding:16px 20px 18px;flex:1}
+.intro-pie .kicker{color:var(--carbon)}.intro-pie h2{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.08;margin-top:6px}
+.intro-pie .btn{width:auto;flex:none;padding-inline:20px}
+.intro button:focus-visible{outline:2px solid var(--carbon);outline-offset:-4px}
+.ver-intro{min-height:44px;font-size:14px;color:var(--gris);text-decoration:underline;text-underline-offset:4px}
+@media (min-width:640px){.prota.intro{flex-direction:row}.intro-video{flex:0 0 58%}.intro-pie{flex-direction:column;align-items:flex-start;justify-content:center;padding:24px 28px}}
 .primeras{display:flex;flex-direction:column;gap:16px}
 .primeras .barra-filtros{margin-top:0}
 .primeras .pestanas+.barra-filtros{margin-top:-4px}
@@ -730,7 +745,7 @@ const SALUD = 'Escucha a tu cuerpo: si sientes dolor, detente. Si estás embaraz
 const LLAVE_SALUD = 'hera_conmigo_salud';
 const GRUPOS = ['Cuerpo completo', 'Core', 'Glúteo y piernas', 'Espalda y hombros', 'Brazos', 'Movilidad'];
 const INTENSIDAD = { 1: 'Suave', 2: 'Media', 3: 'Alta' };
-const S = { pase: null, nombre: '', videos: [], calendario: [], hechas: [], vistos: [], reto: { hechos: 0, total: 0 }, hoy: '', favoritos: new Set(), racha: null, horarios: null, horariosT: 0, social: null,
+const S = { pase: null, nombre: '', videos: [], calendario: [], hechas: [], vistos: [], reto: { hechos: 0, total: 0 }, hoy: '', favoritos: new Set(), racha: null, introVista: true, introT: 0, introLiga: null, introContada: false, horarios: null, horariosT: 0, social: null,
   f: { vista: 'todas', dur: 0, grupo: '', inten: 0, tipo: '' } };
 
 // ------------------------------------------------------------------ almacenamiento local (todo con try: modo privado)
@@ -872,13 +887,14 @@ async function cargar() {
   const b = await api('conmigoInicio', { pase: S.pase, pantalla: PANTALLA });
   if (!b.ok) { if (sinPase(b)) return; return pinta(`<div class="aviso" id="cerr"></div><button class="btn sec" id="otra">Intentar de nuevo</button>`, () => { ponTexto($('cerr'), msj(b)); $('otra').addEventListener('click', cargar); }); }
   Object.assign(S, { nombre: b.nombre || S.nombre, videos: b.videos || [], calendario: b.calendario || [], hechas: b.hechas || [], reto: b.reto || { hechos: 0, total: 0 }, retoPrevio: b.retoPrevio || null, proxima: b.proxima || null,
-    hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], horarios: null, horariosT: 0, sinClases: false, reservadas: 0, social: null });
+    hoy: b.hoy || '', admin: b.admin === true, favoritos: new Set(b.favoritos || []), racha: b.racha || null, vistos: b.vistos || [], introVista: b.introVista !== false, introT: 0, introLiga: null, introContada: false, horarios: null, horariosT: 0, sinClases: false, reservadas: 0, social: null });
   inicio(); cargarSocial();
 }
 function fechaCorta(ymd) { const d = diaDe(ymd); return `${d.sem} ${d.n} de ${d.mes}`; }
 const ymdMas = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 /** Días (ymd) en que vio o marcó cada rutina. */
 function diasVista(num) { return new Set([...S.vistos, ...S.hechas].filter(x => x.num === num).map(x => x.ymd)); }
+const rutinas = () => S.videos.filter(v => v.num !== NUM_INTRO);
 function marcarVista(num) { if (S.hoy && !S.vistos.some(x => x.num === num && x.ymd === S.hoy)) S.vistos.push({ num, ymd: S.hoy }); }
 /**
  * Tres rutinas para el carrusel de arriba (Olmo 27-nov, en lugar del reto): si hoy ya hizo una, otra zona del cuerpo
@@ -886,7 +902,7 @@ function marcarVista(num) { if (S.hoy && !S.vistos.some(x => x.num === num && x.
  * dos veces en el carrusel si se puede. → [{ v, motivo }].
  */
 function sugerencias(excluir = null) {
-  const pub = S.videos.filter(v => v.num !== excluir); if (!pub.length) return [];
+  const pub = rutinas().filter(v => v.num !== excluir); if (!pub.length) return [];
   const NEUTRAS = ['Cuerpo completo', 'Movilidad'];
   const zonas = v => (v.grupos || []).filter(g => !NEUTRAS.includes(g));
   const deHoy = S.videos.filter(v => diasVista(v.num).has(S.hoy)), ayer = ymdMas(S.hoy, -1);
@@ -905,14 +921,97 @@ function sugerencias(excluir = null) {
 }
 /** ¿Ya hizo alguna rutina? La Bienvenida no cuenta. Mientras no, la entrada es la de «Empieza aquí» (Olmo 22-dic, EMA3-A). */
 const yaHizoAlguna = () => [...S.vistos, ...S.hechas].some(x => x.num !== NUM_INTRO);
-/** Portada de quien aún no ha hecho ninguna: la primera rutina del catálogo, la Bienvenida si no la ha visto y lo del reto. */
+/** Portada de quien aún no ha hecho ninguna: la primera rutina del catálogo y lo del reto. */
 function paraEmpezar() {
-  const primera = S.videos.find(v => v.num !== NUM_INTRO), intro = S.videos.find(v => v.num === NUM_INTRO && !diasVista(v.num).size);
-  const out = [];
-  if (primera) out.push({ v: primera, motivo: retomaDe(primera.num) ? 'Sigue tu rutina' : 'Empieza aquí' });
-  if (intro) out.push({ v: intro, motivo: 'Conoce Hera Conmigo' });
-  return out;
+  const primera = rutinas()[0];
+  return primera ? [{ v: primera, motivo: retomaDe(primera.num) ? 'Sigue tu rutina' : 'Empieza aquí' }] : [];
 }
+/** La Bienvenida va en la portada, sola y sin sonido, hasta que la termina o la cierra (Olmo 29-dic). Fuera de ahí no es una rutina:
+ *  no sale en la lista ni en los conteos. */
+const introPendiente = () => (S.introVista || diasVista(NUM_INTRO).size ? null : S.videos.find(v => v.num === NUM_INTRO) || null);
+const introSola = () => !sinMovimiento() && !(navigator.connection && navigator.connection.saveData);
+const introHtml = v => `<div class="prota intro" id="intro"><div class="intro-video"><video id="introVid" muted playsinline preload="none" ${v.poster ? `poster="${esc(v.poster)}"` : ''} aria-label="${esc(v.titulo)}"></video>
+    <button class="intro-play" id="introPlay" type="button" aria-label="Ver la bienvenida">${ICON.play}</button>
+    <button class="intro-x" id="introX" type="button" aria-label="Cerrar la bienvenida">${ICON.cerrar}</button></div>
+  <div class="intro-pie"><div><span class="kicker"><i></i>Conoce Hera Conmigo</span><h2>Te damos la <span class="cursiva">bienvenida</span></h2></div>
+    <button class="btn sec" id="introSon" type="button">Activar sonido</button></div></div>`;
+function introVista({ laCerro = false } = {}) {
+  if (S.introVista) return;
+  S.introVista = true; soltarIntro();
+  api('conmigoIntro', { pase: S.pase }).catch(() => {});
+  if (actual !== 'inicio') return;
+  if (document.querySelector('.hoja')) { const i = $('intro'), p = $('puntos'); if (i) i.remove(); if (p && p.lastElementChild) p.lastElementChild.remove(); return; }
+  inicio({ arriba: false });
+  const b = laCerro && $('slides') && $('slides').querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (_) {}
+}
+const LIGA_INTRO_MS = 60 * 60e3;   // el servidor puede dar una liga ya usada 2.5 h, y duran 4
+let introHls = null, introSuelta = null;
+function soltarIntro() {
+  if (introSuelta) introSuelta();
+  introSuelta = null;
+  if (introHls) { try { introHls.destroy(); } catch (_) {} introHls = null; }
+}
+function conectarIntro() {
+  const v = $('introVid'), play = $('introPlay'), son = $('introSon'); if (!v || !$('intro')) return;
+  soltarIntro();
+  let pedida = null, suelta = false, enPantalla = true;
+  const vivo = () => !suelta && v.isConnected && actual === 'inicio' && !S.introVista;
+  const portada = () => { if (vivo()) play.hidden = false; };
+  const fallo = () => { if (!vivo()) return; pedida = null; S.introLiga = null; if (introHls) { introHls.destroy(); introHls = null; } portada(); };
+  const pedirLiga = async () => {
+    if (S.introLiga && Date.now() - S.introLiga.t < LIGA_INTRO_MS) return S.introLiga;
+    const b = await api('conmigoVer', { pase: S.pase, num: NUM_INTRO, muda: true });
+    if (!vivo()) return null;
+    if (!b.ok) { if (sinPase(b)) return null; throw new Error('liga'); }
+    return (S.introLiga = { url: b.url, t: Date.now() });
+  };
+  const cargarLiga = () => pedida ||= (async () => {
+    const b = await pedirLiga(); if (!b || !vivo()) return;
+    if (S.introT) v.addEventListener('loadedmetadata', () => { v.currentTime = S.introT; }, { once: true });
+    if (nativo()) { v.src = b.url; return; }
+    const Hls = await cargarHls(); if (!vivo()) return;
+    if (!Hls.isSupported()) { v.src = b.url; return; }
+    introHls = new Hls({ enableWorker: false, capLevelToPlayerSize: true });
+    introHls.on(Hls.Events.ERROR, (_, d) => { if (d && d.fatal) fallo(); });
+    introHls.loadSource(b.url); introHls.attachMedia(v);
+  })().catch(fallo);
+  const correr = async () => { play.hidden = true; await cargarLiga(); if (vivo() && pedida && (enPantalla || !v.muted)) await v.play().catch(portada); };
+  const sonido = () => {
+    v.muted = !v.muted; son.textContent = v.muted ? 'Activar sonido' : 'Quitar sonido';
+    if (!v.muted && !S.introContada) { S.introContada = true; if (v.currentTime > 3) v.currentTime = 0; api('conmigoVer', { pase: S.pase, num: NUM_INTRO, pantalla: PANTALLA }).catch(() => {}); }
+    if (!v.paused) return;
+    if (!pedida) try { v.load(); } catch (_) {}   // iPhone: load() dentro del toque lo deja arrancar con sonido
+    correr();
+  };
+  v.addEventListener('error', () => { if (v.getAttribute('src')) fallo(); });
+  v.addEventListener('ended', () => introVista());
+  play.addEventListener('click', correr);
+  son.addEventListener('click', sonido);
+  $('introX').addEventListener('click', () => introVista({ laCerro: true }));
+  let alaVista = null, alVolver = null;
+  introSuelta = () => {
+    if (v.currentTime) S.introT = v.currentTime;
+    suelta = true;
+    if (alaVista) alaVista.disconnect();
+    if (alVolver) document.removeEventListener('visibilitychange', alVolver);
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {}
+  };
+  if (!introSola()) return portada();
+  if (typeof IntersectionObserver === 'undefined') return void correr();
+  enPantalla = false;
+  alaVista = new IntersectionObserver(([e]) => {
+    if (!vivo()) return;
+    enPantalla = e.isIntersecting;
+    if (enPantalla) correr(); else if (v.muted) v.pause();
+  }, { threshold: .5 });
+  alaVista.observe(v);
+  alVolver = () => {   // el navegador frena el video mudo de una pestaña escondida
+    if (vivo() && document.visibilityState === 'visible' && enPantalla && v.paused) correr();
+  };
+  document.addEventListener('visibilitychange', alVolver);
+}
+/** «Ver la bienvenida» del cierre: en el reproductor de siempre. */
+const ligaIntro = () => (!introPendiente() && S.videos.some(v => v.num === NUM_INTRO) ? '<button class="ver-intro" id="verIntro" type="button">Ver la bienvenida</button>' : '');
 /** Carrusel de 3 banners (Olmo 27-nov): se desliza solo cada 6 s y con el dedo; puntos abajo. La tarjeta abre la ficha y su
  *  play arranca el video (Olmo 22-dic, EMA3-A). */
 function bannerSugerido() {
@@ -920,11 +1019,13 @@ function bannerSugerido() {
   let sg = sugerencias();
   if (hoyR) sg = [{ v: hoyR.v, motivo: `Hoy toca · día ${hoyR.dia} del reto` }, ...sg.filter(x => x.v.num !== hoyR.v.num)].slice(0, 3);
   if (!yaHizoAlguna()) { const pe = paraEmpezar(); sg = [...pe, ...sg.filter(x => !pe.some(y => y.v.num === x.v.num))].slice(0, 3); }
-  if (!sg.length) return '';
+  const intro = introPendiente();
+  if (intro) sg = sg.slice(0, 2);
+  if (!sg.length && !intro) return '';
   const una = ({ v, motivo }) => `<div class="prota"><button class="hoy-toca" data-num="${v.num}">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : `<span class="sin">${loto('')}</span>`}<span class="kicker"><i></i>${esc(motivo)}</span>
     <h2>${esc(v.titulo)}</h2><span class="meta-t">${retomaDe(v.num) ? `<span class="num">Sigue en ${mmss(retomaDe(v.num).t)}</span>` : v.minutos ? `<span class="num">${v.minutos} min</span>` : ''}${v.disciplina ? `<span>${esc(v.disciplina)}</span>` : ''}${v.intensidad ? `<span>${barras(v.intensidad)} ${esc(INTENSIDAD[v.intensidad])}</span>` : ''}</span>
     </button><button class="ir" data-play="${v.num}" aria-label="${retomaDe(v.num) ? 'Seguir' : 'Empezar'}: ${esc(v.titulo)}">${ICON.play}</button></div>`;
-  return `<div class="slides-hoy"><div class="slides" id="slides">${sg.map(una).join('')}</div>${sg.length > 1 ? `<div class="puntos" id="puntos">${sg.map((_, i) => `<button aria-label="Sugerencia ${i + 1}" data-ir="${i}" aria-current="${i === 0}"></button>`).join('')}</div>` : ''}</div>`;
+  return `<div class="slides-hoy"><div class="slides" id="slides">${intro ? introHtml(intro) : ''}${sg.map(una).join('')}</div>${sg.length + !!intro > 1 ? `<div class="puntos" id="puntos">${[...(intro ? [intro] : []), ...sg].map((_, i) => `<button aria-label="Sugerencia ${i + 1}" data-ir="${i}" aria-current="${i === 0}"></button>`).join('')}</div>` : ''}</div>`;
 }
 let giro = null, giroParado = false, giroT = 0;
 function animarSlides() {
@@ -936,8 +1037,8 @@ function animarSlides() {
   pts.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { parar(); ir(+b.dataset.ir); }));
   const parar = () => { clearInterval(giro); giro = null; giroParado = true; };
   ['pointerdown', 'touchstart', 'mouseenter', 'focusin'].forEach(ev => el.parentNode.addEventListener(ev, parar, { passive: true }));
-  // A la nueva no se le mueve sola «Empieza aquí» (22-dic).
-  if (!giroParado && yaHizoAlguna() && !matchMedia('(prefers-reduced-motion: reduce)').matches) giro = setInterval(() => { if (!el.isConnected || actual !== 'inicio') { clearInterval(giro); giro = null; return; } if (document.visibilityState === 'visible') { giroT = Date.now(); ir((actualI() + 1) % n); } }, 6000);
+  // A la nueva no se le mueve sola «Empieza aquí» (22-dic), ni a nadie mientras corre la Bienvenida.
+  if (!giroParado && !introPendiente() && yaHizoAlguna() && !matchMedia('(prefers-reduced-motion: reduce)').matches) giro = setInterval(() => { if (!el.isConnected || actual !== 'inicio') { clearInterval(giro); giro = null; return; } if (document.visibilityState === 'visible') { giroT = Date.now(); ir((actualI() + 1) % n); } }, 6000);
 }
 /** Días del reto (Olmo 1-dic): cada fecha del calendario con su video si ya está publicado; si no, «Próximamente».
  *  Un día queda hecho si ese día marcó alguna rutina (revisión 1-dic: misma regla que progresoReto del servidor). La Bienvenida
@@ -1266,7 +1367,7 @@ const DURACIONES = [[15, '15 min o menos'], [20, '20 min'], [30, '30 min'], [45,
 const pasaFiltros = (v, f) => (!f.tipo || v.tipo === f.tipo) && (!f.dur || (f.dur === 15 ? (v.minutos || 99) <= 15 : v.minutos === f.dur)) && (!f.grupo || (v.grupos || []).includes(f.grupo)) && (!f.inten || v.intensidad === f.inten);
 function filtrados() {
   const f = S.f;
-  return S.videos.filter(v => (f.vista !== 'fav' || S.favoritos.has(v.num)) && (!f.vista.startsWith('d:') || v.disciplina === f.vista.slice(2)) && pasaFiltros(v, f));
+  return rutinas().filter(v => (f.vista !== 'fav' || S.favoritos.has(v.num)) && (!f.vista.startsWith('d:') || v.disciplina === f.vista.slice(2)) && pasaFiltros(v, f));
 }
 const TIPOS_TXT = { completa: 'Rutina completa', enfocada: 'Por zona' };
 const filtrosExtra = () => [S.f.tipo && ['tipo', TIPOS_TXT[S.f.tipo]], S.f.dur && ['dur', (DURACIONES.find(d => d[0] === S.f.dur) || [])[1]], S.f.grupo && ['grupo', S.f.grupo], S.f.inten && ['inten', 'Intensidad ' + INTENSIDAD[S.f.inten].toLowerCase()]].filter(Boolean);
@@ -1281,30 +1382,31 @@ function tarjetaVideo(v) {
 function inicio({ arriba = true } = {}) {
   actual = 'inicio'; salirDelVideo();
   const f = S.f, extra = filtrosExtra();
-  const nueva = !yaHizoAlguna(), primera = nueva ? S.videos.find(v => v.num !== NUM_INTRO) : null;   // esa ya va en la portada: no se repite en «continuar»
-  const todas = filtrados(), lista = nueva ? [...todas.filter(v => v.num !== NUM_INTRO), ...todas.filter(v => v.num === NUM_INTRO)] : todas;   // «Elige tu rutina»: la Bienvenida al final
-  const continuar = S.videos.filter(v => posDe(v.num) && v !== primera).sort((a, b) => posDe(b.num).at - posDe(a.num).at).slice(0, 6);
-  const disciplinas = [...new Set(S.videos.map(v => v.disciplina).filter(Boolean))];
+  const nueva = !yaHizoAlguna(), primera = nueva ? rutinas()[0] : null;   // esa ya va en la portada: no se repite en «continuar»
+  const lista = filtrados();
+  const continuar = rutinas().filter(v => posDe(v.num) && v !== primera).sort((a, b) => posDe(b.num).at - posDe(a.num).at).slice(0, 6);
+  const disciplinas = [...new Set(rutinas().map(v => v.disciplina).filter(Boolean))];
   const tabs = [['todas', 'Todas'], ['fav', 'Favoritas'], ...(disciplinas.length > 1 ? disciplinas.map(d => ['d:' + d, d]) : [])];
   const hoyTxt = S.hoy ? (d => `${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(S.hoy + 'T18:00:00Z').getUTCDay()]} ${d.n} de ${d.mes}`)(diaDe(S.hoy)) : '';
-  const conPestanas = tabs.length > 2 || S.favoritos.size > 0 || f.vista !== 'todas';   // sin favoritas, a la nueva le sobran
+  const conPestanas = tabs.length > 2 || S.favoritos.size > 0 || !nueva || f.vista !== 'todas';   // sin favoritas, a la nueva le sobran
   const reto = retoCard(), tarjetas = rachaCard() + (reto || `<p class="grupo-reto" id="grupoReto">${grupoHtml()}</p>`) + reservaCard();
   const pestanas = `<div class="pestanas" role="group" aria-label="Tipo de rutina">${tabs.map(([v, t]) => `<button class="pestana" data-vista="${v}" aria-pressed="${f.vista === v}">${t}</button>`).join('')}</div>`;
   const filtrar = `<button class="filtrar" id="filtrar">${ICON.filtros}Filtrar</button>`, cuenta = `<span class="cuenta">${lista.length} ${lista.length === 1 ? 'rutina' : 'rutinas'}</span>`;
   const etiquetas = extra.map(([k, t]) => `<button class="etq" data-quitar="${k}" aria-label="Quitar ${esc(t)}">${esc(t)}${ICON.cerrar}</button>`).join('');
-  const filtros = `<div class="barra-filtros">${nueva ? `<span class="rotulo">Elige tu rutina</span>${filtrar}${etiquetas}` : filtrar + etiquetas + cuenta}</div>`;
-  const rutinas = clase => lista.length ? `<div class="${clase}">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>`
-    : `<div class="vacio"><p>${!S.videos.length ? 'Las rutinas llegan muy pronto.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`;
+  const filtros = `<div class="barra-filtros"><span class="rotulo">Elige tu rutina</span>${nueva ? '' : cuenta}${filtrar}${etiquetas}</div>`;
+  const biblioteca = lista.length ? `<div class="carrusel">${lista.map((v, i) => tarjetaVideo(v).replace('<div class="video">', `<div class="video" style="--i:${Math.min(i, 8)}">`)).join('')}</div>`
+    : `<div class="vacio"><p>${!rutinas().length ? 'Las rutinas llegan muy pronto.' : f.vista === 'fav' && !S.favoritos.size ? 'Toca el corazón de una rutina para guardarla aquí.' : 'Aún no hay rutinas con esos filtros.'}</p></div>`;
   pinta(`<div><div class="rotulo">${esc(hoyTxt)}</div><h1 class="titulo" style="margin-top:8px">${S.nombre ? `Hola, <span class="cursiva">${esc(S.nombre)}</span>` : 'Hola'}</h1></div>
     ${bannerSugerido()}
-    ${nueva ? '' : tarjetas}
     ${continuar.length ? `<div class="seccion"><span class="rotulo">continuar</span></div><div class="carrusel">${continuar.map(tarjetaVideo).join('')}</div>` : ''}
-    ${nueva ? `<div class="primeras">${conPestanas ? pestanas : ''}${filtros}${rutinas('carrusel')}</div>${tarjetas}` : pestanas + filtros + rutinas('grilla')}
+    <div class="primeras">${conPestanas ? pestanas : ''}${filtros}${biblioteca}</div>
+    ${tarjetas}
     ${lista.length && f.vista === 'todas' && !extra.length ? porRevelar() : ''}
-    <div class="cierre">${CURVA}${loto('')}<p>Nos vemos en el mat, donde estés.</p>${proximaRutina()}${S.admin && PANTALLA !== 'tele' ? '<a class="equipo" href="subir/">Subir videos</a>' : ''}</div>`, () => {
+    <div class="cierre">${CURVA}${loto('')}<p>Nos vemos en el mat, donde estés.</p>${proximaRutina()}${ligaIntro()}${S.admin && PANTALLA !== 'tele' ? '<a class="equipo" href="subir/">Subir videos</a>' : ''}</div>`, () => {
     $app.querySelectorAll('#slides [data-num]').forEach(b => b.addEventListener('click', () => preparar(+b.dataset.num)));
     $app.querySelectorAll('#slides [data-play]').forEach(b => b.addEventListener('click', () => (Date.now() - giroT < 700 ? preparar : empezar)(+b.dataset.play)));   // si la portada iba girando pudo tocar otra: a la ficha
-    animarSlides(); cargarHorarios();
+    animarSlides(); conectarIntro(); cargarHorarios();
+    if ($('verIntro')) $('verIntro').addEventListener('click', () => ver(NUM_INTRO));
     { const fila = $('dias'), h = fila && (fila.querySelector('.rdia.hoy') || [...fila.children].find(x => x.dataset.fecha > S.hoy) || fila.lastElementChild); if (h) fila.scrollLeft += h.getBoundingClientRect().left - fila.getBoundingClientRect().left - 18; }
     $('filtrar').addEventListener('click', abrirFiltros);
     if (arriba) contar($('cifraRacha'));
@@ -1317,16 +1419,16 @@ function inicio({ arriba = true } = {}) {
 }
 /** Hoja de filtros (abajo, como en una app): duración, zona e intensidad. Solo salen las opciones que tienen videos. */
 function abrirFiltros() {
-  const durs = DURACIONES.filter(([d]) => S.videos.some(v => d === 15 ? (v.minutos || 99) <= 15 : v.minutos === d));
-  const grupos = GRUPOS.filter(g => S.videos.some(v => (v.grupos || []).includes(g)));
-  const intens = [1, 2, 3].filter(n => S.videos.some(v => v.intensidad === n));
-  const tiposHay = ['completa', 'enfocada'].filter(t => S.videos.some(v => v.tipo === t));
+  const durs = DURACIONES.filter(([d]) => rutinas().some(v => d === 15 ? (v.minutos || 99) <= 15 : v.minutos === d));
+  const grupos = GRUPOS.filter(g => rutinas().some(v => (v.grupos || []).includes(g)));
+  const intens = [1, 2, 3].filter(n => rutinas().some(v => v.intensidad === n));
+  const tiposHay = ['completa', 'enfocada'].filter(t => rutinas().some(v => v.tipo === t));
   const borrador = { ...S.f };
   const opciones = (k, lista) => lista.map(([v, t]) => `<button class="opc" data-k="${k}" data-v="${esc(v)}" aria-pressed="${borrador[k] === v}">${t}</button>`).join('');
   const velo = document.createElement('div'); velo.className = 'velo';
   const hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-label', 'Filtrar rutinas');
   const pintarHoja = () => {
-    const n = S.videos.filter(v => pasaFiltros(v, borrador)).length;
+    const n = rutinas().filter(v => pasaFiltros(v, borrador)).length;
     hoja.innerHTML = `<div class="asa"></div><div class="hoja-cab"><h2 class="titulo">Filtrar</h2><button class="enlace" id="limpiarF">Limpiar</button></div>
       ${tiposHay.length > 1 ? `<div class="grupo"><span class="rotulo">Tipo</span><div class="opciones">${opciones('tipo', tiposHay.map(t => [t, TIPOS_TXT[t]]))}</div></div>` : ''}
       ${durs.length ? `<div class="grupo"><span class="rotulo">Duración</span><div class="opciones">${opciones('dur', durs)}</div></div>` : ''}
@@ -1542,6 +1644,7 @@ function cargarHls() {
 function detener() { if (hls) { try { hls.destroy(); } catch (_) {} hls = null; } }
 /** Sale del reproductor: guarda dónde iba, reporta lo visto, suelta la pantalla y el pantalla completa. */
 function salirDelVideo() {
+  soltarIntro();
   const v = $('vid');
   if (v && numActual != null) { const vv = videoDe(numActual); if (vv && vv.umbral && visto >= vv.umbral) marcarVista(numActual);   // revisión 27-nov
     guardarPos(numActual, v.currentTime || 0, v.duration || 0); reportar(true); }
